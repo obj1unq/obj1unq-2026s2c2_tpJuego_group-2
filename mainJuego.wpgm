@@ -4,6 +4,7 @@ import direccionesConSolidos.*
 import ladronYArbusto.*
 import caramelos.*
 import hermanos.*
+import manager.*
 
  const arriba = new Arriba()
  const abajo = new Abajo()
@@ -16,7 +17,7 @@ object config {
 		game.cellSize(100)
 		game.height(10)
 		game.width(20)
-		game.boardGround("1erfondo.jpg")
+		game.boardGround("1erfondo.gif")
 		cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
 
 

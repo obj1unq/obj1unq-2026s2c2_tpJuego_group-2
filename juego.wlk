@@ -3,6 +3,7 @@ import direccionesConSolidos.*
 import caramelos.*
 import ladronYArbusto.*
 import hermanos.*
+import manager.*
 
 object generador {
   const tiposDeCaramelo = [bonobom, tita]
@@ -66,18 +67,20 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
            else self.posicionValidaAleatoria()
   }
 
-  method crearCaramelo(posicion) {
-    game.addVisual(new Caramelo(position = posicion, tipoDeCaramelo = tiposDeCaramelo.anyOne()))
+ method crearCaramelo(posicion) {
+    managerDeEscenario.agregar(
+      new Caramelo(position = posicion, tipoDeCaramelo = tiposDeCaramelo.anyOne())
+    )
   }
-
   method crearCarameloAleatoriamente() {
     self.crearCaramelo(self.posicionValidaAleatoria())
   }
 
-  method crearsuperCaramelo(posicion) {
-    game.addVisual(new SuperCaramelo(position = posicion, tipoDeSuperCaramelo = tiposDeSuperCaramelos.anyOne()))
+ method crearsuperCaramelo(posicion) {
+    managerDeEscenario.agregar(
+      new SuperCaramelo(position = posicion, tipoDeSuperCaramelo = tiposDeSuperCaramelos.anyOne())
+    )
   }
-
   method crearsuperCarameloAleatoriamente() {
     self.crearsuperCaramelo(self.posicionValidaAleatoria())
   }
@@ -88,32 +91,26 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
 
     if (tieneLadron) {
       const ladron = new Ladron(position = posicion)
-      game.addVisual(ladron)
+      managerDeEscenario.agregar(ladron)
     }
-    game.addVisual(arbusto)
+    managerDeEscenario.agregar(arbusto)
   }
+
+  
 
   method crearArbustoAleatoriamente() {
     self.crearArbusto(self.posicionValidaAleatoria())
   }
 
   method limpiarNivelAnterior() {
-    const objetosPermanentes = #{hermanos, contadorDeCaramelos, vidas, inventario, meta, cartelPregunta}.union(bordes)
-    const objetosAEliminar = game.allVisuals().filter({ visual => not objetosPermanentes.contains(visual) })
-    
-
-    objetosAEliminar.forEach({ visual =>
-      if (game.hasVisual(visual)) {
-        game.removeVisual(visual)
-      }
-    })
-  }
+  managerDeEscenario.limpiarNivel()
+}
 }
 
 object administradorDeNiveles {
   var property dificultad = 1
   const nivelMaximo = 9
-  const fondos = ["1erfondo.jpg", "2dofondo.jpg", "3erfondo.jpg"]
+  const fondos = ["1erfondo.gif", "2dofondo.gif", "3erfondo.gif"]
 
   method pasarASiguienteNivel() {
     if (dificultad < nivelMaximo) {

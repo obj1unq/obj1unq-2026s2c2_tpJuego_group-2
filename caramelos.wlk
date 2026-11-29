@@ -3,6 +3,7 @@ import direccionesConSolidos.*
 import juego.*
 import ladronYArbusto.*
 import hermanos.*
+import manager.*
 
 class Visual {
   const property position
@@ -18,10 +19,10 @@ class Caramelo inherits Visual {
 
   override method image() = "caramelo-" + tipoDeCaramelo.toString() + ".png"
   override method interactuar() {
-    game.removeVisual(self)
-    inventario.guardarCaramelo(tipoDeCaramelo)
-    contadorDeCaramelos.sumarUnCaramelo()
-  }
+  managerDeEscenario.remover(self)
+  inventario.guardarCaramelo(tipoDeCaramelo)
+  contadorDeCaramelos.sumarUnCaramelo()
+}
 }
 object ferreroRocher {}
 object bonobom {}
@@ -56,9 +57,9 @@ class SuperCaramelo inherits Visual {
   override method image() = "super-" + tipoDeSuperCaramelo.toString() + ".png"
 
   override method interactuar() {
-    game.removeVisual(self)
-    inventario.guardarSuperCaramelo(self)
-  }
+  managerDeEscenario.remover(self)
+  inventario.guardarSuperCaramelo(self)
+}
 }
 
 class EntradaCaramelo {
