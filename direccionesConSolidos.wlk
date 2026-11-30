@@ -3,6 +3,7 @@ import juego.*
 import ladronYArbusto.*
 import caramelos.*
 import hermanos.*
+import manager.*
 
 class Direccion {
  method siguiente(position) {

@@ -3,6 +3,7 @@ import direccionesConSolidos.*
 import juego.*
 import caramelos.*
 import hermanos.*
+import manager.*
 
 class Ladron inherits Visual {
   const pregunta = preguntasDisponibles.anyOne()
@@ -84,6 +85,6 @@ class Arbusto inherits Visual {
   override method image() = "arbusto.png"
 
   override method interactuar() {
-    game.removeVisual(self)
-  }
+  managerDeEscenario.remover(self)
+}
 }

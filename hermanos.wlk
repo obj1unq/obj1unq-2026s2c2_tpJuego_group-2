@@ -3,6 +3,7 @@ import direccionesConSolidos.*
 import caramelos.*
 import ladronYArbusto.*
 import juego.*
+import manager.*
 
 object hermanos {
   var property position = game.at(3, 7)
