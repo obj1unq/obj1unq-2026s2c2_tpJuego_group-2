@@ -82,7 +82,7 @@ class Pregunta {
 }
 
 class Arbusto inherits Visual {
-  override method image() = "arbusto.png"
+  override method image() = "arbusto.png" 
 
   override method interactuar() {
   managerDeEscenario.remover(self)

@@ -60,7 +60,8 @@ class Izquierda inherits Direccion{
 
 
 class BosqueSolido inherits Visual {
-  override method image() = "solido.png"
+  const tipoDeSolido 
+  override method image() = "solido" + tipoDeSolido.toString() + ".gif"
   override method solido() = true
 }
 

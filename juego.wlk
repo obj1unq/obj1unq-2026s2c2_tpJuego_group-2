@@ -28,7 +28,7 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
   }
 
   method agregarBorde(posicion) {
-    const borde = new BosqueSolido(position = posicion)
+    const borde = new BosqueSolido(tipoDeSolido = (1..4).anyOne(),position = posicion)
     bordes.add(borde)
     game.addVisual(borde)
   }
