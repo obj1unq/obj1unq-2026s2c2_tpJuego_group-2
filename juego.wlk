@@ -363,7 +363,7 @@ object tienda {
     if (game.hasVisual(puertaNivelAnterior)) {
       game.removeVisual(puertaNivelAnterior)
     }
-    game.boardGround("fondoTienda.png")
+    game.boardGround("tienda.png")
     hermanos.position(game.at(2, 5))
     if (not game.hasVisual(vendedor)) {
       game.addVisual(vendedor)
