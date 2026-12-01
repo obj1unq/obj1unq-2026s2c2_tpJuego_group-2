@@ -18,6 +18,7 @@ object config {
   method iniciarJuego() {
     if (pantallaInicio.estaActiva()) {
       pantallaInicio.cerrar()
+	  hermanos.desbloquear()
 	  administradorDeNiveles.resetearTotalCaramelos()
       self.configurarEscenario()
       self.cargarEscenarioInicial()
@@ -27,6 +28,7 @@ object config {
     pantallaGameOver.cerrar()
 	pantallaVictoria.cerrar()
     vidas.resetear()
+	hermanos.desbloquear()
     contadorDeCaramelos.cantidad(0)
     inventario.resetearLlave()
     administradorDeNiveles.dificultad(1)

@@ -25,6 +25,7 @@ class Ladron inherits Visual {
     esperandoRespuesta = true
     cartelPregunta.text(pregunta.texto())
     hermanos.conQuienHablo(self)
+    hermanos.bloquear()
   }
 
   method responder(unaRespuesta) {
@@ -39,6 +40,7 @@ class Ladron inherits Visual {
       game.schedule(2000, { cartelPregunta.text("") })
       esperandoRespuesta = false
       hizoPregunta = true
+      hermanos.desbloquear()
     }
   }
 
@@ -105,14 +107,16 @@ class Arbusto inherits Visual {
       )
       managerDeEscenario.agregar(nuevoCaramelo)
     } else if (tipoContenido == "ladron") {
-      const nuevoLadron = new Ladron(position = self.position())
-      managerDeEscenario.agregar(nuevoLadron)
-      nuevoLadron.interactuar()
-    } else if (tipoContenido == "llave") {
-      self.colocarArbustoRevisado()
-      const nuevaLlave = new Llave(position = self.position())
-      managerDeEscenario.agregar(nuevaLlave)
-    }
+        const nuevoLadron = new Ladron(position = self.position())
+        managerDeEscenario.agregar(nuevoLadron)
+        nuevoLadron.interactuar()
+      } else if (tipoContenido == "llave") {
+          self.colocarArbustoRevisado()
+          const nuevaLlave = new Llave(position = self.position())
+          managerDeEscenario.agregar(nuevaLlave)
+        } else {
+            self.colocarArbustoRevisado()
+          }
   }
 
   method colocarArbustoRevisado() {

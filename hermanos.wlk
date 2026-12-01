@@ -10,11 +10,24 @@ object hermanos {
   var property position = game.at(3, 7)
   var property conQuienHablo = null
   var superCarameloActual = null
+  var bloqueado = false
   
   method image() = "fantasmasboo.png"
 
+  method estaBloqueado() = bloqueado
+
+  method bloquear() { 
+    bloqueado = true 
+  }
+
+  method desbloquear() { 
+    bloqueado = false 
+  }
+
   method mover(direccion) {
-  position = direccion.siguiente(position)
+    if (not self.estaBloqueado()) {
+    position = direccion.siguiente(position)
+    }
   }
 
   method tienenCaramelos() {

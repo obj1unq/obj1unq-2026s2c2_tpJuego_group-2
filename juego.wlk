@@ -214,7 +214,7 @@ object administradorDeNiveles {
 
     const cantidadArbustos = (dificultad * 3 + 4).min(18)
     generador.crearArbustosDelNivel(cantidadArbustos, dificultad)
-    
+
   }
 }
 
@@ -407,6 +407,7 @@ object guardianBosque inherits Visual(position = game.at(10, 5)) {
   override method solido() = true
 
   override method interactuar() {
+    hermanos.bloquear()
     const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
     
     if (contadorDeCaramelos.cantidad() >= requeridos) {
