@@ -1,23 +1,12 @@
-import wollok.game.*
-import juego.*
-import direccionesConSolidos.*
-import ladronYArbusto.*
-import caramelos.*
-import hermanos.*
-import pantallaDeInicio.*
-
- const arriba = new Arriba()
-const abajo = new Abajo()
-const derecha = new Derecha()
-const izquierda = new Izquierda()
-
 object config {
-	const musicaFondo = game.sound("musica_general.mp3")
-// optimiza el inicio del juego, ya que cuando inicia debe cargar luego todo el escenario.
+  // Se carga una sola vez al iniciar el programa para evitar demoras al apretar Enter
+  const musicaFondo = game.sound("musica_general.mp3")
+
   method prepararMusica() {
     musicaFondo.shouldLoop(true)
     musicaFondo.volume(0.5)
   }
+
   method iniciarJuego() {
     if (pantallaInicio.estaActiva()) {
       pantallaInicio.cerrar()
@@ -29,7 +18,6 @@ object config {
   method configurarEscenario() {
     game.boardGround("1erfondo.gif")
     cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
-
     musicaFondo.play()
   }
 
@@ -57,8 +45,8 @@ object config {
   method teclas() {
     keyboard.enter().onPressDo({ self.iniciarJuego() })
 
-// Asocia cada tecla del juego con su acción
-// y evita repetir la validación que bloquea los controles mientras la pantalla de inicio está activa.
+    // Asocia cada tecla del juego con su acción
+    // y evita repetir la validación que bloquea los controles mientras la pantalla de inicio está activa.
     const atajos = [
       [keyboard.w(), { hermanos.mover(arriba) }],
       [keyboard.s(), { hermanos.mover(abajo) }],
@@ -82,6 +70,7 @@ object config {
 
 program booGame {
   pantallaInicio.mostrar()
+  config.prepararMusica()
   config.teclas()
   game.start()
 }
