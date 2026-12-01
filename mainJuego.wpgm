@@ -12,6 +12,12 @@ const derecha = new Derecha()
 const izquierda = new Izquierda()
 
 object config {
+	const musicaFondo = game.sound("musica_general.mp3")
+// optimiza el inicio del juego, ya que cuando inicia debe cargar luego todo el escenario.
+  method prepararMusica() {
+    musicaFondo.shouldLoop(true)
+    musicaFondo.volume(0.5)
+  }
   method iniciarJuego() {
     if (pantallaInicio.estaActiva()) {
       pantallaInicio.cerrar()
@@ -24,10 +30,7 @@ object config {
     game.boardGround("1erfondo.gif")
     cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
 
-    const musicaFondo = game.sound("musica_general.mp3")
-    musicaFondo.shouldLoop(true)
-    musicaFondo.volume(0.5)
-    game.schedule(100, { musicaFondo.play() })
+    musicaFondo.play()
   }
 
   method cargarEscenarioInicial() {
@@ -53,7 +56,7 @@ object config {
 
   method teclas() {
     keyboard.enter().onPressDo({ self.iniciarJuego() })
-	
+
 // Asocia cada tecla del juego con su acción
 // y evita repetir la validación que bloquea los controles mientras la pantalla de inicio está activa.
     const atajos = [
