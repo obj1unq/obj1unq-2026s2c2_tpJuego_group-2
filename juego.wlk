@@ -8,7 +8,7 @@ import manager.*
 object generador {
   const tiposDeCaramelo = [bonobom, tita]
   const tiposDeSuperCaramelos = [ferreroRocher]
-const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
+  const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
 
   method generarBosqueSolido() {
     const ancho = game.width() - 1
@@ -67,7 +67,7 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
            else self.posicionValidaAleatoria()
   }
 
- method crearCaramelo(posicion) {
+  method crearCaramelo(posicion) {
     managerDeEscenario.agregar(
       new Caramelo(position = posicion, tipoDeCaramelo = tiposDeCaramelo.anyOne())
     )
@@ -76,7 +76,7 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
     self.crearCaramelo(self.posicionValidaAleatoria())
   }
 
- method crearsuperCaramelo(posicion) {
+  method crearsuperCaramelo(posicion) {
     managerDeEscenario.agregar(
       new SuperCaramelo(position = posicion, tipoDeSuperCaramelo = tiposDeSuperCaramelos.anyOne())
     )
@@ -85,18 +85,9 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
     self.crearsuperCaramelo(self.posicionValidaAleatoria())
   }
 
-  method crearArbusto(posicion) {
-    const arbusto = new Arbusto(position = posicion)
-    const tieneLadron = [true, false].anyOne()
-
-    if (tieneLadron) {
-      const ladron = new Ladron(position = posicion)
-      managerDeEscenario.agregar(ladron)
-    }
-    managerDeEscenario.agregar(arbusto)
+  method crearArbusto(posicion) { 
+    managerDeEscenario.agregar(new Arbusto(position = posicion)) 
   }
-
-  
 
   method crearArbustoAleatoriamente() {
     self.crearArbusto(self.posicionValidaAleatoria())
@@ -104,8 +95,40 @@ const bordes = #{} // Guardamos acá todos los arbustos sólidos del borde
 
   method limpiarNivelAnterior() {
   managerDeEscenario.limpiarNivel()
+  }
+
+  // Genera la lista de contenidos para los arbustos del nivel respetando min y max 
+  method generarContenidosParaArbustos(cantidadArbustos) { 
+    const minCaramelos = 3 
+    const maxCaramelos = 5 
+    const minLadrones = 1 
+    const maxLadrones = 3 
+    // Selecciona una cantidad al azar dentro de los rangos permitidos 
+    const cantCaramelos = (minCaramelos..maxCaramelos).anyOne() 
+    const cantLadrones = (minLadrones..maxLadrones).anyOne() 
+    const contenidos = [] 
+    
+    cantCaramelos.times({ _ => contenidos.add("caramelo") }) 
+    cantLadrones.times({ _ => contenidos.add("ladron") }) 
+    // El resto de los arbustos del nivel quedan vacíos 
+    const cantVacios = (cantidadArbustos - contenidos.size()).max(0) 
+    cantVacios.times({ _ => contenidos.add(null) }) 
+    
+    return contenidos.randomized() 
+  } 
+  
+  method crearArbustosDelNivel(cantidadArbustos) { 
+    const contenidos = self.generarContenidosParaArbustos(cantidadArbustos) 
+    
+    (0..cantidadArbustos - 1).forEach({ i => 
+    const posicion = self.posicionValidaAleatoria() 
+    const tipoContenido = contenidos.get(i) 
+    const arbusto = new Arbusto(position = posicion, tipoContenido = tipoContenido) 
+    managerDeEscenario.agregar(arbusto) }) 
+  } 
+  
 }
-}
+
 
 object administradorDeNiveles {
   var property dificultad = 1
@@ -149,14 +172,16 @@ object administradorDeNiveles {
   }
 
   method añadirObjetos() {
-    const cantidad = dificultad * 2
+    //const cantidad = dificultad * 2
+    const cantidadArbustos = (dificultad * 2 + 5).min(15)
 
-    cantidad.times({ _ => generador.crearCarameloAleatoriamente() })
-    cantidad.times({ _ => generador.crearArbustoAleatoriamente() })
+    //cantidad.times({ _ => generador.crearCarameloAleatoriamente() })
+    //cantidad.times({ _ => generador.crearArbustoAleatoriamente() })
+    generador.crearArbustosDelNivel(cantidadArbustos)
 
-    if (dificultad >= 2) {
+    /*if (dificultad >= 2) {
       generador.crearsuperCarameloAleatoriamente()
-    }
+    }*/
   }
 }
 

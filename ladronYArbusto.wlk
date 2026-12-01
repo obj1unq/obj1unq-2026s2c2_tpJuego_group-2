@@ -52,7 +52,7 @@ class Ladron inherits Visual {
 }
 
 object cartelPregunta { 
-  var property position = game.at((game.width() - 1) / 2, 0) 
+  var property position = game.at(0, 0)
   var property text = "" 
   method textColor() = "#ffffff" 
   method textSize() = 100
@@ -81,10 +81,23 @@ class Pregunta {
   }
 }
 
-class Arbusto inherits Visual {
+class Arbusto inherits Visual { 
+  const property tipoContenido = null // Puede ser "caramelo", "ladron" o null
+
   override method image() = "arbusto.png" 
 
-  override method interactuar() {
-  managerDeEscenario.remover(self)
-}
+  override method interactuar() { 
+    managerDeEscenario.remover(self) 
+    self.revelarContenido() 
+  } 
+  method revelarContenido() {  
+    if (tipoContenido == "caramelo") { 
+      const nuevoCaramelo = new Caramelo( position = self.position(), tipoDeCaramelo = [bonobom, tita].anyOne()) 
+      managerDeEscenario.agregar(nuevoCaramelo) }
+       else if (tipoContenido == "ladron") { 
+        const nuevoLadron = new Ladron(position = self.position()) 
+        managerDeEscenario.agregar(nuevoLadron) 
+        nuevoLadron.interactuar() 
+      } 
+  } 
 }

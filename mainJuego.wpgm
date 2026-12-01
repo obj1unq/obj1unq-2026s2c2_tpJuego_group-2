@@ -1,3 +1,11 @@
+import caramelos.*
+import hermanos.*
+import ladronYArbusto.*
+import direccionesConSolidos.*
+import manager.*
+import juego.*
+import pantallaDeInicio.*
+
 object config {
   // Se carga una sola vez al iniciar el programa para evitar demoras al apretar Enter
   const musicaFondo = game.sound("musica_general.mp3")
@@ -29,11 +37,11 @@ object config {
     //game.addVisual(inventario)
     game.addVisual(meta)
 
-    4.times({ _ => generador.crearArbustoAleatoriamente() })
-    3.times({ _ => generador.crearCarameloAleatoriamente() })
-    3.times({ _ => generador.crearsuperCarameloAleatoriamente() })
+    generador.crearArbustosDelNivel(7)
+    //3.times({ _ => generador.crearCarameloAleatoriamente() })
+    //3.times({ _ => generador.crearsuperCarameloAleatoriamente() })
 
-    game.addVisual(cartelPregunta)
+	cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
 
     game.onCollideDo(
       hermanos,

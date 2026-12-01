@@ -52,7 +52,7 @@ object inventario {
   var property caramelos = #{}
   const property maximo = 4
   var property image = "inventario.jpg"
-  var dueñoDelInventario = hermanos
+  const property dueñoDelInventario = hermanos
   const property position = game.at(9, 9)
 
   method guardarCaramelo(unTipo) {
@@ -145,5 +145,7 @@ object vidas {
     method perderMediaVida() {
         cantDeVida = (cantDeVida - 1).max(1)
     }
+
+    method interactuar() {}
 }
 

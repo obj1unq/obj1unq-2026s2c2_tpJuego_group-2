@@ -47,6 +47,8 @@ object contadorDeCaramelos {
   method restarCantidad(unaCantidad) {
     cantidad = 0.max(cantidad - unaCantidad)
   }
+
+  method interactuar(){}
 }
 
 

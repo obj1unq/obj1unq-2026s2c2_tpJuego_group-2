@@ -28,36 +28,20 @@ class Direccion {
  method libreDeSolidos(position) {
    return not game.getObjectsIn(position).any({visual => visual.solido()})
  }
-
-
-}
-class Arriba inherits Direccion{
- override method _siguiente(position) {
-   return position.up(1)
- }
-
-
 }
 
-
-class Abajo inherits Direccion {
- override method _siguiente(position) {
-   return position.down(1)
- }
+object arriba inherits Direccion { 
+  override method _siguiente(position) = position.up(1) 
 }
-class Derecha inherits Direccion{
- override method _siguiente(position) {
-   return position.right(1)
- }
+object abajo inherits Direccion {
+  override method _siguiente(position) = position.down(1) 
+} 
+object derecha inherits Direccion {
+  override method _siguiente(position) = position.right(1)
+} 
+object izquierda inherits Direccion {
+  override method _siguiente(position) = position.left(1)
 }
-
-class Izquierda inherits Direccion{
- override method _siguiente(position) {
-   return position.left(1)
- }
-}
-
-
 
 class BosqueSolido inherits Visual {
   const tipoDeSolido 
