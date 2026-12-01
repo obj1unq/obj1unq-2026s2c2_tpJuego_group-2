@@ -1,0 +1,103 @@
+import wollok.game.*
+import hermanos.*
+import caramelos.*
+import generador.*
+import manager.*
+import puertas.*
+import tienda.*
+import pantallas.*
+
+object administradorDeNiveles {
+  var property dificultad = 1
+  const nivelMaximo = 10
+  var totalCaramelosGenerados = 0
+  var descuentoCaramelos = 0
+  const fondos = ["1erfondo.gif", "2dofondo.gif", "3erfondo.gif"]
+
+  method resetearTotalCaramelos() { 
+    totalCaramelosGenerados = 0
+    descuentoCaramelos = (5..15).anyOne()
+  }
+
+  method registrarCaramelosGenerados(cantidad) { 
+    totalCaramelosGenerados += cantidad 
+  }
+
+  method caramelosRequeridosParaGanar() { 
+    return (totalCaramelosGenerados - descuentoCaramelos).max(0)
+  }
+
+  method pasarASiguienteNivel() {
+    if (dificultad < nivelMaximo) {
+      dificultad = dificultad + 1
+      self.cargarNivelActual()
+    }
+  }
+
+  method avanzarTrasTienda() {
+    if (dificultad < nivelMaximo) {
+      dificultad = dificultad + 1
+      self.cargarNivelActual()
+    }
+  }
+
+  method cargarNivelActual() {
+    inventario.resetearLlave()
+    generador.limpiarNivelAnterior()
+    
+    if (dificultad == nivelMaximo) {
+      self.cargarNivelFinal()
+    } else {
+      game.boardGround(fondos.anyOne())
+      hermanos.position(game.at(1, 5))
+      self.añadirObjetos()
+
+      if (self.debeAparecerEntradaTienda()) {
+        managerDeEscenario.agregar(entradaTienda)
+        game.say(hermanos, "¡Nivel " + dificultad.toString() + "! Apareció la entrada a la tienda.")
+      } else {
+        game.say(hermanos, "¡Avanzaste al nivel " + dificultad.toString() + "!")
+      }
+    }
+  }
+
+  method cargarNivelFinal() {
+    game.boardGround("fondoBosqueFinal.png")
+    hermanos.position(game.at(1, 5))
+
+    managerDeEscenario.agregar(puertaNivelAnterior) 
+    managerDeEscenario.agregar(guardianBosque)
+
+    game.say(hermanos, "¡Llegamos al final del bosque! Debemos hablar con el Guardián para que nos deje salir.")
+  }
+
+  method debeAparecerEntradaTienda() {
+    return (dificultad % 3 == 0) and (dificultad < nivelMaximo)
+  }
+
+  method añadirObjetos() {
+    managerDeEscenario.agregar(puertaSiguienteNivel) 
+    managerDeEscenario.agregar(puertaNivelAnterior)
+
+    const cantidadArbustos = (dificultad * 3 + 4).min(18)
+    generador.crearArbustosDelNivel(cantidadArbustos, dificultad)
+  }
+}
+
+object guardianBosque inherits Visual(position = game.at(10, 5)) {
+  override method image() = "guardian.png"
+  override method solido() = true
+
+  override method interactuar() {
+    hermanos.bloquear()
+    const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
+    
+    if (contadorDeCaramelos.cantidad() >= requeridos) {
+      game.say(self, "¡Impresionante! Me entregaste los " + requeridos.toString() + " caramelos. ¡Ya podés irte del bosque!")
+      game.schedule(2500, { pantallaVictoria.mostrar() })
+    } else {
+      game.say(self, "Mejor suerte en la próxima...")
+      game.schedule(2500, { pantallaGameOver.mostrar() })
+    }
+  }
+}

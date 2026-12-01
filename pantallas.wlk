@@ -1,12 +1,11 @@
 import wollok.game.*
-import juego.*
+import manager.*
+import generador.*
 import hermanos.*
 
-object botonStart {
-  const property position = game.at(1, 1)
-  method image() = "botonStart.png"
-  method solido() = false
-  method interactuar() {}
+object botonStart inherits Visual(position = game.at(1, 1)) {
+  override method image() = "botonStart.png"
+  override method solido() = false
 }
 
 object pantallaInicio {
@@ -59,7 +58,7 @@ object pantallaVictoria {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("pantallaVictoria.png") // Imagen festiva de victoria
+    game.boardGround("pantallaVictoria.png")
     game.say(hermanos, "¡VICTORIA! Lograste escapar del bosque. Presioná R para jugar de nuevo.")
   }
 
