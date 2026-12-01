@@ -1,0 +1,128 @@
+import wollok.game.*
+import caramelos.*
+import ladron.*
+import arbusto.*
+import hermanos.*
+import manager.*
+import puertas.*
+import administradorDeNiveles.*
+import tienda.*
+import direccionesConSolidos.*
+
+object generador {
+  const tiposDeCaramelo = [bonobom, tita]
+  const bordes = #{}
+
+  method crearSuperCarameloAleatorio(posicion) {
+    const opciones = [
+      new SuperCarameloVida(position = posicion),
+      new SuperCarameloSalteador(position = posicion),
+      new SuperCarameloDoble(position = posicion)
+    ]
+    return opciones.anyOne()
+  }
+
+  method crearsuperCaramelo(posicion) {
+    managerDeEscenario.agregar(self.crearSuperCarameloAleatorio(posicion))
+  }
+
+  method crearsuperCarameloAleatoriamente() {
+    self.crearsuperCaramelo(self.posicionValidaAleatoria())
+  }
+
+  method generarBosqueSolido() {
+    const ancho = game.width() - 1
+    const alto = game.height() - 1
+
+    (0..ancho).forEach({ x =>
+      self.agregarBorde(game.at(x, 0))
+      self.agregarBorde(game.at(x, alto))
+    })
+
+    (1..alto - 1).forEach({ y =>
+      if (y != puertaNivelAnterior.position().y()) {
+        self.agregarBorde(game.at(0, y))
+      }
+      if (y != puertaSiguienteNivel.position().y()) {
+        self.agregarBorde(game.at(ancho, y))
+      }
+    })
+  }
+
+  method agregarBorde(posicion) {
+    const borde = new BosqueSolido(tipoDeSolido = (1..4).anyOne(), position = posicion)
+    bordes.add(borde)
+    game.addVisual(borde)
+  }
+
+  method posicionAleatoria() {
+    return game.at(
+      (0..game.width() - 1).anyOne(),
+      (0..game.height() - 1).anyOne()
+    )
+  }
+
+  method posicionesProhibidas() {
+    const base = [
+      hermanos.position(),
+      contadorDeCaramelos.position(),
+      vidas.position(),
+      puertaSiguienteNivel.position(),
+      puertaNivelAnterior.position()
+    ] + puertaSiguienteNivel.posicionesProhibidas()
+
+    if (administradorDeNiveles.debeAparecerEntradaTienda() or game.hasVisual(entradaTienda)) {
+      return base + [entradaTienda.position()]
+    }
+    return base
+  }
+
+  method esPosicionValida(posicion) {
+    return not self.posicionesProhibidas().contains(posicion)
+           and game.getObjectsIn(posicion).isEmpty()
+  }
+
+  method posicionValidaAleatoria() {
+    const posicion = self.posicionAleatoria()
+    return if (self.esPosicionValida(posicion)) posicion
+           else self.posicionValidaAleatoria()
+  }
+
+  method limpiarNivelAnterior() {
+    managerDeEscenario.limpiarNivel()
+  }
+
+  method generarContenidosParaArbustos(cantidadArbustos, dificultad) {
+    const minCaramelos = 2 + dificultad
+    const maxCaramelos = 4 + dificultad
+
+    const minLadrones = 1 + ((dificultad - 1) / 2).truncate(0)
+    const maxLadrones = 2 + (dificultad / 2).truncate(0)
+
+    const cantCaramelos = (minCaramelos..maxCaramelos).anyOne()
+    const cantLadrones = (minLadrones..maxLadrones).anyOne()
+
+    administradorDeNiveles.registrarCaramelosGenerados(cantCaramelos)
+
+    const contenidos = ["llave"]
+
+    cantCaramelos.times({ _ => contenidos.add("caramelo") })
+    cantLadrones.times({ _ => contenidos.add("ladron") })
+
+    const cantVacios = (cantidadArbustos - contenidos.size()).max(0)
+    cantVacios.times({ _ => contenidos.add(null) })
+
+    return contenidos.randomized()
+  }
+
+  method crearArbustosDelNivel(cantidadArbustos, dificultad) {
+    const contenidos = self.generarContenidosParaArbustos(cantidadArbustos, dificultad)
+
+    (0..cantidadArbustos - 1).forEach({ i =>
+      const posicion = self.posicionValidaAleatoria()
+      const tipoContenido = contenidos.get(i)
+      const arbusto = new Arbusto(position = posicion, tipoContenido = tipoContenido)
+      managerDeEscenario.agregar(arbusto)
+    })
+  }
+}

@@ -1,13 +1,16 @@
+import wollok.game.*
 import caramelos.*
 import hermanos.*
-import ladronYArbusto.*
+import ladron.*
+import arbusto.*
 import direccionesConSolidos.*
 import manager.*
-import juego.*
-import pantallaDeInicio.*
+import generador.*
+import administradorDeNiveles.*
+import tienda.*
+import pantallas.*
 
 object config {
-  // Se carga una sola vez al iniciar el programa para evitar demoras al apretar Enter
   const musicaFondo = game.sound("musica_general.mp3")
 
   method prepararMusica() {
@@ -18,20 +21,22 @@ object config {
   method iniciarJuego() {
     if (pantallaInicio.estaActiva()) {
       pantallaInicio.cerrar()
-	  administradorDeNiveles.resetearTotalCaramelos()
+      hermanos.desbloquear()
+      administradorDeNiveles.resetearTotalCaramelos()
       self.configurarEscenario()
       self.cargarEscenarioInicial()
     }
   }
+
   method reiniciarJuego() {
     pantallaGameOver.cerrar()
-	pantallaVictoria.cerrar()
+    pantallaVictoria.cerrar()
     vidas.resetear()
-	hermanos.desbloquear()
-    contadorDeCaramelos.cantidad(0)
+    hermanos.desbloquear()
+    contadorDeCaramelos.resetear()
     inventario.resetearLlave()
     administradorDeNiveles.dificultad(1)
-	administradorDeNiveles.resetearTotalCaramelos()
+    administradorDeNiveles.resetearTotalCaramelos()
     
     self.configurarEscenario()
     self.cargarEscenarioInicial()
@@ -39,7 +44,7 @@ object config {
 
   method configurarEscenario() {
     game.boardGround("1erfondo.gif")
-    cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
+    cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
     musicaFondo.play()
   }
 
@@ -48,14 +53,9 @@ object config {
 
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
-    game.addVisual(inventario)
-    //game.addVisual(inventario)
-    //generador.crearArbustosDelNivel(7, administradorDeNiveles.dificultad())
-    //3.times({ _ => generador.crearCarameloAleatoriamente() })
-    //3.times({ _ => generador.crearsuperCarameloAleatoriamente() })
-	administradorDeNiveles.añadirObjetos()
+    administradorDeNiveles.añadirObjetos()
 
-	cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
+    cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
 
     game.onCollideDo(
       hermanos,
@@ -66,11 +66,11 @@ object config {
 
   method teclas() {
     keyboard.enter().onPressDo({ self.iniciarJuego() })
-	keyboard.r().onPressDo({ 
+    keyboard.r().onPressDo({ 
       if (pantallaGameOver.estaActiva() or pantallaVictoria.estaActiva()) {
         self.reiniciarJuego() 
       }
-	})
+    })
 
     const atajos = [
       [keyboard.w(), { hermanos.mover(arriba) }],
@@ -81,14 +81,14 @@ object config {
       [keyboard.f(), { hermanos.responder("f") }],
       [keyboard.y(), { vendedor.aceptarIntercambio() }],
       [keyboard.n(), { vendedor.rechazarIntercambio() }],
-	  [keyboard.u(), { hermanos.usarPrimerSuperCaramelo()}]
+      [keyboard.u(), { hermanos.usarPrimerSuperCaramelo() }]
     ]
 
     atajos.forEach({ par =>
       par.get(0).onPressDo({
         if (not pantallaInicio.estaActiva() and 
-			not pantallaGameOver.estaActiva() and
-			not pantallaVictoria.estaActiva()) {
+            not pantallaGameOver.estaActiva() and
+            not pantallaVictoria.estaActiva()) {
           par.get(1).apply()
         }
       })
