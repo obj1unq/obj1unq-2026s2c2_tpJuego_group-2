@@ -4,6 +4,7 @@ import caramelos.*
 import ladronYArbusto.*
 import juego.*
 import manager.*
+import pantallaDeInicio.*
 
 object hermanos {
   var property position = game.at(3, 7)
@@ -136,23 +137,30 @@ object inventario {
   } 
   
   method tieneLlave() = tieneLlave 
-  
+
   method resetearLlave(){ 
     tieneLlave = false 
   }
 }
 object vidas {
-    var cantDeVida = 7
-    const property position = game.at(0, 9)
+  var cantDeVida = 7
+  const property position = game.at(0, 9)
 
-    method image() {
-        return "vida-" + cantDeVida.toString() + ".png"
+  method image() {
+      return "vida-" + cantDeVida.toString() + ".png"
+  }
+
+  //method perderMediaVida() {
+  method perderVida() {
+    //cantDeVida = (cantDeVida - 1).max(0)
+    cantDeVida = (cantDeVida - 2).max(0)
+    if (cantDeVida == 0) {
+      pantallaGameOver.mostrar()
     }
+  }
 
-    method perderMediaVida() {
-        cantDeVida = (cantDeVida - 1).max(1)
-    }
-
-    method interactuar() {}
+  method resetear() {
+    cantDeVida = 7
+  }
 }
 

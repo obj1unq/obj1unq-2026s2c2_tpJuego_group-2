@@ -207,9 +207,9 @@ class PuertaSiguienteNivel inherits Puerta {
       game.say(hermanos, "¡Hay una tienda en este nivel! Entrá por la tienda para continuar.")
     } else if (not inventario.tieneLlave()) {
       game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
-    } else if (contadorDeCaramelos.cantidad() < 2) {
+    } /*else if (contadorDeCaramelos.cantidad() < 2) {
       game.say(hermanos, "¡Tenemos la llave, pero aún nos faltan caramelos para avanzar!")
-    } else {
+    }*/ else {
       game.say(hermanos, "¡Usamos la llave y los caramelos para avanzar al siguiente nivel!")
       inventario.resetearLlave()
       administradorDeNiveles.pasarASiguienteNivel()

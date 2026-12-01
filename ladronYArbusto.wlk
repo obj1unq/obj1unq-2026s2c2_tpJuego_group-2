@@ -33,7 +33,8 @@ class Ladron inherits Visual {
         cartelPregunta.text("¡Rayos, es correcto! Te salvaste...")
       } else {
         self.robarCaramelo()
-        vidas.perderMediaVida()
+        //vidas.perderMediaVida()
+        vidas.perderVida()
       }
       game.schedule(2000, { cartelPregunta.text("") })
       esperandoRespuesta = false

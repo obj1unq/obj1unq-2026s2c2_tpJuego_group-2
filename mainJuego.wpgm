@@ -22,6 +22,16 @@ object config {
       self.cargarEscenarioInicial()
     }
   }
+  method reiniciarJuego() {
+    pantallaGameOver.cerrar()
+    vidas.resetear()
+    contadorDeCaramelos.cantidad(0)
+    inventario.resetearLlave()
+    administradorDeNiveles.dificultad(1)
+    
+    self.configurarEscenario()
+    self.cargarEscenarioInicial()
+  }
 
   method configurarEscenario() {
     game.boardGround("1erfondo.gif")
@@ -53,9 +63,12 @@ object config {
 
   method teclas() {
     keyboard.enter().onPressDo({ self.iniciarJuego() })
+	keyboard.r().onPressDo({ 
+      if (pantallaGameOver.estaActiva()) {
+        self.reiniciarJuego() 
+      }
+	})
 
-    // Asocia cada tecla del juego con su acción
-    // y evita repetir la validación que bloquea los controles mientras la pantalla de inicio está activa.
     const atajos = [
       [keyboard.w(), { hermanos.mover(arriba) }],
       [keyboard.s(), { hermanos.mover(abajo) }],
@@ -69,7 +82,7 @@ object config {
 
     atajos.forEach({ par =>
       par.get(0).onPressDo({
-        if (not pantallaInicio.estaActiva()) {
+        if (not pantallaInicio.estaActiva() and not pantallaGameOver.estaActiva()) {
           par.get(1).apply()
         }
       })

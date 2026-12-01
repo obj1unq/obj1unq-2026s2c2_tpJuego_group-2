@@ -1,4 +1,6 @@
 import wollok.game.*
+import juego.*
+import hermanos.*
 
 object botonStart {
   const property position = game.at(1, 1)
@@ -29,5 +31,22 @@ object pantallaInicio {
     if (game.hasVisual(botonStart)) {
       game.removeVisual(botonStart)
     }
+  }
+}
+
+object pantallaGameOver {
+  var activa = false
+
+  method estaActiva() = activa
+
+  method mostrar() {
+    activa = true
+    generador.limpiarNivelAnterior()
+    game.boardGround("gameOver.png") // Asegurate de tener una imagen o gif 'gameOver.png' en assets
+    game.say(hermanos, "¡Game Over! Te quedaste sin vidas. Presioná R para reiniciar.")
+  }
+
+  method cerrar() {
+    activa = false
   }
 }
