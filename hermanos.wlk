@@ -20,10 +20,6 @@ object hermanos {
     return contadorDeCaramelos.cantidad() >= 1
   }
 
-  method estanEnPosicionDeArbusto() {
-    return self.position() == Arbusto.position()
-  }
-
   method responder(unaRespuesta) {
     if (conQuienHablo != null) {
       conQuienHablo.responder(unaRespuesta)
@@ -54,6 +50,7 @@ object inventario {
   var property image = "inventario.jpg"
   const property dueñoDelInventario = hermanos
   const property position = game.at(9, 9)
+  var tieneLlave = false
 
   method guardarCaramelo(unTipo) {
     const existente = caramelos.findOrDefault({ entrada => entrada.tipo() == unTipo }, null)
@@ -132,6 +129,16 @@ object inventario {
 
   method estaLleno() {
     return superCaramelos.size() >= maximo
+  }
+
+  method guardarLlave() { 
+    tieneLlave = true game.say(dueñoDelInventario, "¡Encontré la llave del nivel!") 
+  } 
+  
+  method tieneLlave() = tieneLlave 
+  
+  method resetearLlave(){ 
+    tieneLlave = false 
   }
 }
 object vidas {
