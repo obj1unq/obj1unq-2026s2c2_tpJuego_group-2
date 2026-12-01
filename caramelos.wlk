@@ -16,13 +16,18 @@ class Visual {
 
 class Caramelo inherits Visual {
   const property tipoDeCaramelo
+  var recolectado = false
 
   override method image() = "caramelo-" + tipoDeCaramelo.toString() + ".png"
+  
   override method interactuar() {
-  managerDeEscenario.remover(self)
-  inventario.guardarCaramelo(tipoDeCaramelo)
-  contadorDeCaramelos.sumarUnCaramelo()
-}
+    if (not recolectado){ 
+      recolectado = true 
+      inventario.guardarCaramelo(tipoDeCaramelo) 
+      contadorDeCaramelos.sumarUnCaramelo() 
+      game.schedule(500, { managerDeEscenario.remover(self) }) 
+    }
+  }
 }
 object ferreroRocher {}
 object bonobom {}
@@ -77,4 +82,16 @@ class EntradaCaramelo {
   }
 
   method descripcion() = tipo.toString() + ": " + cantidad.toString()
+}
+
+class Llave inherits Visual { 
+  var recolectada = false
+  override method image() = "llave.jpg" 
+  override method interactuar() { 
+    if (not recolectada) { 
+      recolectada = true 
+      inventario.guardarLlave() 
+      game.schedule(500, { managerDeEscenario.remover(self) }) 
+    }
+  } 
 }

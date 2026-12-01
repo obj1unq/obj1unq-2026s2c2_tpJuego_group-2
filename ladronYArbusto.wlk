@@ -98,6 +98,9 @@ class Arbusto inherits Visual {
         const nuevoLadron = new Ladron(position = self.position()) 
         managerDeEscenario.agregar(nuevoLadron) 
         nuevoLadron.interactuar() 
-      } 
+      }
+      else if (tipoContenido == "llave") { 
+        const nuevaLlave = new Llave(position = self.position()) 
+        managerDeEscenario.agregar(nuevaLlave) } 
   } 
 }

@@ -110,7 +110,7 @@ object generador {
     const cantCaramelos = (minCaramelos..maxCaramelos).anyOne() 
     const cantLadrones = (minLadrones..maxLadrones).anyOne() 
 
-    const contenidos = [] 
+    const contenidos = ["llave"] // Siempre hay una llave en el nivel, que se guarda en el inventario al encontrarla
 
     cantCaramelos.times({ _ => contenidos.add("caramelo") }) 
     cantLadrones.times({ _ => contenidos.add("ladron") }) 
@@ -159,6 +159,7 @@ object administradorDeNiveles {
   }
 
   method cargarNivelActual() {
+    inventario.resetearLlave()
     generador.limpiarNivelAnterior()
     game.boardGround(fondos.anyOne())
     hermanos.position(game.at(1, 5))
@@ -189,18 +190,15 @@ object administradorDeNiveles {
 
 object meta {
   method position() = game.at(game.width() - 1, 2)
-  method solido() { return false }
-  method image() {
-    return "puerta.png"
-  }
+  method solido() = false 
+  method image() = "puerta.png"
 
   method interactuar() {
-    if (contadorDeCaramelos.cantidad() >= 2) {
-      game.say(hermanos, "¡Cumplimos el objetivo! Avanzamos al siguiente nivel.")
-      administradorDeNiveles.pasarASiguienteNivel()
-    } else {
-      game.say(hermanos, "¡Aún faltan caramelos para poder avanzar!")
-    }
+    if (not inventario.tieneLlave()){ 
+      game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.") } 
+      else { game.say(hermanos, "¡Usamos la llave para avanzar!") 
+        inventario.resetearLlave() 
+        administradorDeNiveles.pasarASiguienteNivel() } 
   }
 
   method posicionesProhibidas() {
