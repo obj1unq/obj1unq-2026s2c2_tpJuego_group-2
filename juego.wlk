@@ -8,8 +8,25 @@ import pantallaDeInicio.*
 
 object generador {
   const tiposDeCaramelo = [bonobom, tita]
-  const tiposDeSuperCaramelos = [ferreroRocher]
   const bordes = #{}
+
+    method crearSuperCarameloAleatorio(posicion) {
+    const opciones = [
+      new SuperCarameloVida(position = posicion),
+      new SuperCarameloSalteador(position = posicion),
+      new SuperCarameloDoble(position = posicion)
+    ]
+    return opciones.anyOne()
+  }
+
+  method crearsuperCaramelo(posicion) {
+    managerDeEscenario.agregar(self.crearSuperCarameloAleatorio(posicion))
+  }
+
+  method crearsuperCarameloAleatoriamente() {
+    self.crearsuperCaramelo(self.posicionValidaAleatoria())
+  }
+  
 
   method generarBosqueSolido() {
     const ancho = game.width() - 1
@@ -78,16 +95,6 @@ object generador {
 
   method crearCarameloAleatoriamente() {
     self.crearCaramelo(self.posicionValidaAleatoria())
-  }
-
-  method crearsuperCaramelo(posicion) {
-    managerDeEscenario.agregar(
-      new SuperCaramelo(position = posicion, tipoDeSuperCaramelo = tiposDeSuperCaramelos.anyOne())
-    )
-  }
-
-  method crearsuperCarameloAleatoriamente() {
-    self.crearsuperCaramelo(self.posicionValidaAleatoria())
   }
 
   method crearArbusto(posicion) {
@@ -324,7 +331,7 @@ object vendedor {
       self.ocultarBotones()
       if (contadorDeCaramelos.cantidad() >= 3 and not inventario.estaLleno()) {
         inventario.consumirCaramelos(3)
-        const nuevoSuper = new SuperCaramelo(position = game.at(6, 5), tipoDeSuperCaramelo = ferreroRocher)
+        const nuevoSuper = generador.crearSuperCarameloAleatorio(game.at(6, 5))
         inventario.guardarSuperCaramelo(nuevoSuper)
         game.say(self, "¡Trato hecho! Guardé tu super caramelo en el inventario.")
       } else if (contadorDeCaramelos.cantidad() >= 3 and inventario.estaLleno()) {

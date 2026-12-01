@@ -35,14 +35,24 @@ object tita {}
 
 object contadorDeCaramelos {
   var property cantidad = 0
+  var caramelosDoblesRestantes = 0
   const property position = game.at(19, 9)
 
   method text() = self.cantidad().toString() + " caramelos"
   method textColor() = "#ffffff"
   method textSize() = 100
 
+  method activarCaramelosDobles(cantidadCaramelos) {
+    caramelosDoblesRestantes += cantidadCaramelos 
+  }
+
   method sumarUnCaramelo() {
-    cantidad += 1
+    if (caramelosDoblesRestantes > 0) { 
+      cantidad += 2 
+      caramelosDoblesRestantes -= 1 
+      } else { 
+        cantidad += 1 
+        }
   }
 
   method restarCaramelo() {
@@ -53,21 +63,56 @@ object contadorDeCaramelos {
     cantidad = 0.max(cantidad - unaCantidad)
   }
 
+  method resetear() { 
+    cantidad = 0 
+    caramelosDoblesRestantes = 0 
+  }
+
   method interactuar(){}
 }
 
 
 class SuperCaramelo inherits Visual {
-  const property tipoDeSuperCaramelo
-  var property poder = 10
+  var recolectado = false
 
-  override method image() = "super-" + tipoDeSuperCaramelo.toString() + ".png"
+  method usar()
 
   override method interactuar() {
-  managerDeEscenario.remover(self)
-  inventario.guardarSuperCaramelo(self)
+    if (not recolectado) {
+      recolectado = true
+      inventario.guardarSuperCaramelo(self)
+      game.schedule(500, { managerDeEscenario.remover(self) })
+    }
+  }
 }
+
+class SuperCarameloVida inherits SuperCaramelo {
+  override method image() = "super-ferreroRocher.png"
+
+  override method usar() {
+    vidas.ganarVida()
+    game.say(hermanos, "¡Usaste Super Caramelo de Vida! (+1 vida)")
+  }
 }
+
+class SuperCarameloSalteador inherits SuperCaramelo {
+  override method image() = "super-escudo.png"
+
+  override method usar() {
+    hermanos.activarSalteoPregunta()
+    game.say(hermanos, "¡Escudo activo! Saltearemos la próxima pregunta del ladrón.")
+  }
+}
+
+class SuperCarameloDoble inherits SuperCaramelo {
+  override method image() = "super-doble.png"
+
+  override method usar() {
+    contadorDeCaramelos.activarCaramelosDobles(10)
+    game.say(hermanos, "¡Potenciador activo! Los próximos 10 caramelos valen doble.")
+  }
+}
+
 
 class EntradaCaramelo {
   const property tipo
