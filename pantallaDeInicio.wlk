@@ -50,3 +50,20 @@ object pantallaGameOver {
     activa = false
   }
 }
+
+object pantallaVictoria {
+  var activa = false
+
+  method estaActiva() = activa
+
+  method mostrar() {
+    activa = true
+    generador.limpiarNivelAnterior()
+    game.boardGround("pantallaVictoria.png") // Imagen festiva de victoria
+    game.say(hermanos, "¡VICTORIA! Lograste escapar del bosque. Presioná R para jugar de nuevo.")
+  }
+
+  method cerrar() {
+    activa = false
+  }
+}

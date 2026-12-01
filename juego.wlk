@@ -4,6 +4,7 @@ import caramelos.*
 import ladronYArbusto.*
 import hermanos.*
 import manager.*
+import pantallaDeInicio.*
 
 object generador {
   const tiposDeCaramelo = [bonobom, tita]
@@ -112,6 +113,8 @@ object generador {
     const cantCaramelos = (minCaramelos..maxCaramelos).anyOne()
     const cantLadrones = (minLadrones..maxLadrones).anyOne()
 
+    administradorDeNiveles.registrarCaramelosGenerados(cantCaramelos)
+
     const contenidos = ["llave"] // Siempre hay una llave en el nivel, que se guarda en el inventario al encontrarla
 
     cantCaramelos.times({ _ => contenidos.add("caramelo") })
@@ -137,15 +140,28 @@ object generador {
 
 object administradorDeNiveles {
   var property dificultad = 1
-  const nivelMaximo = 9
+  const nivelMaximo = 10
+  var totalCaramelosGenerados = 0
+  var descuentoCaramelos = 0
   const fondos = ["1erfondo.gif", "2dofondo.gif", "3erfondo.gif"]
+
+  method resetearTotalCaramelos() { 
+    totalCaramelosGenerados = 0
+    descuentoCaramelos = (5..15).anyOne()
+  }
+
+  method registrarCaramelosGenerados(cantidad) { 
+    totalCaramelosGenerados += cantidad 
+  }
+
+  method caramelosRequeridosParaGanar() { 
+    return (totalCaramelosGenerados - descuentoCaramelos).max(0)
+  }
 
   method pasarASiguienteNivel() {
     if (dificultad < nivelMaximo) {
       dificultad = dificultad + 1
       self.cargarNivelActual()
-    } else {
-      game.say(hermanos, "¡Ganaste! Completaste los " + nivelMaximo.toString() + " niveles.")
     }
   }
 
@@ -159,22 +175,32 @@ object administradorDeNiveles {
   method cargarNivelActual() {
     inventario.resetearLlave()
     generador.limpiarNivelAnterior()
-    if (not game.hasVisual(puertaSiguienteNivel)) {
-      game.addVisual(puertaSiguienteNivel)
-    }
-    if (not game.hasVisual(puertaNivelAnterior)) {
-      game.addVisual(puertaNivelAnterior)
-    }
-    game.boardGround(fondos.anyOne())
-    hermanos.position(game.at(1, 5))
-    self.añadirObjetos()
+    
+    if (dificultad == nivelMaximo) {
+      self.cargarNivelFinal()
+    } else {
 
-    if (self.debeAparecerEntradaTienda()) {
+      game.boardGround(fondos.anyOne())
+      hermanos.position(game.at(1, 5))
+      self.añadirObjetos()
+
+      if (self.debeAparecerEntradaTienda()) {
       managerDeEscenario.agregar(entradaTienda)
       game.say(hermanos, "¡Nivel " + dificultad.toString() + "! Apareció la entrada a la tienda.")
-    } else {
-      game.say(hermanos, "¡Avanzaste al nivel " + dificultad.toString() + "!")
+      } else {
+        game.say(hermanos, "¡Avanzaste al nivel " + dificultad.toString() + "!")
+      }
     }
+  }
+
+  method cargarNivelFinal() {
+    game.boardGround("fondoBosqueFinal.png")
+    hermanos.position(game.at(1, 5))
+
+    managerDeEscenario.agregar(puertaNivelAnterior) 
+    managerDeEscenario.agregar(guardianBosque)
+
+    game.say(hermanos, "¡Llegamos al final del bosque! debemos hablar con el Guardián para que nos dejen salir.")
   }
 
   // Aparece cada 3 niveles (niveles 3 y 6), nunca en el nivel final (9)
@@ -183,8 +209,12 @@ object administradorDeNiveles {
   }
 
   method añadirObjetos() {
+    managerDeEscenario.agregar(puertaSiguienteNivel) 
+    managerDeEscenario.agregar(puertaNivelAnterior)
+
     const cantidadArbustos = (dificultad * 3 + 4).min(18)
     generador.crearArbustosDelNivel(cantidadArbustos, dificultad)
+    
   }
 }
 
@@ -368,5 +398,23 @@ object salidaTienda {
 
   method interactuar() {
     tienda.salir()
+  }
+}
+
+object guardianBosque inherits Visual(position = game.at(10, 5)) {
+
+  override method image() = "guardian.png"
+  override method solido() = true
+
+  override method interactuar() {
+    const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
+    
+    if (contadorDeCaramelos.cantidad() >= requeridos) {
+      game.say(self, "¡Impresionante! Me entregaste los " + requeridos.toString() + " caramelos. ¡Ya podés irte del bosque!")
+      game.schedule(2500, { pantallaVictoria.mostrar() })
+    } else {
+      game.say(self, "Mejor suerte en la próxima...")
+      game.schedule(2500, { pantallaGameOver.mostrar() })
+    }
   }
 }
