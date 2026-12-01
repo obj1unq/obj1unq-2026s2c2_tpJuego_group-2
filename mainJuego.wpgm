@@ -50,6 +50,7 @@ object config {
 
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
+    game.addVisual(inventario)
 	administradorDeNiveles.añadirObjetos()
 
 	cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
