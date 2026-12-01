@@ -98,27 +98,32 @@ object generador {
   }
 
   // Genera la lista de contenidos para los arbustos del nivel respetando min y max 
-  method generarContenidosParaArbustos(cantidadArbustos) { 
-    const minCaramelos = 3 
-    const maxCaramelos = 5 
-    const minLadrones = 1 
-    const maxLadrones = 3 
-    // Selecciona una cantidad al azar dentro de los rangos permitidos 
+  method generarContenidosParaArbustos(cantidadArbustos, dificultad) { 
+    // Calculamos los rangos dinámicamente según la dificultad 
+    const minCaramelos = 2 + dificultad 
+    const maxCaramelos = 4 + dificultad
+
+    const minLadrones = 1 + ((dificultad - 1) / 2).truncate(0) 
+    const maxLadrones = 2 + (dificultad / 2).truncate(0) 
+
+    // Selecciona una cantidad al azar dentro de los nuevos rangos escalonados 
     const cantCaramelos = (minCaramelos..maxCaramelos).anyOne() 
     const cantLadrones = (minLadrones..maxLadrones).anyOne() 
+
     const contenidos = [] 
-    
+
     cantCaramelos.times({ _ => contenidos.add("caramelo") }) 
     cantLadrones.times({ _ => contenidos.add("ladron") }) 
-    // El resto de los arbustos del nivel quedan vacíos 
-    const cantVacios = (cantidadArbustos - contenidos.size()).max(0) 
+
+    // El resto de los arbustos del nivel quedan vacíos (null) 
+    const cantVacios = (cantidadArbustos - contenidos.size()).max(0)
     cantVacios.times({ _ => contenidos.add(null) }) 
-    
+
     return contenidos.randomized() 
-  } 
+  }
   
-  method crearArbustosDelNivel(cantidadArbustos) { 
-    const contenidos = self.generarContenidosParaArbustos(cantidadArbustos) 
+  method crearArbustosDelNivel(cantidadArbustos, dificultad) { 
+    const contenidos = self.generarContenidosParaArbustos(cantidadArbustos, dificultad) 
     
     (0..cantidadArbustos - 1).forEach({ i => 
     const posicion = self.posicionValidaAleatoria() 
@@ -173,15 +178,12 @@ object administradorDeNiveles {
 
   method añadirObjetos() {
     //const cantidad = dificultad * 2
-    const cantidadArbustos = (dificultad * 2 + 5).min(15)
+    const cantidadArbustos = (dificultad * 3 + 4).min(18)
 
     //cantidad.times({ _ => generador.crearCarameloAleatoriamente() })
     //cantidad.times({ _ => generador.crearArbustoAleatoriamente() })
-    generador.crearArbustosDelNivel(cantidadArbustos)
+    generador.crearArbustosDelNivel(cantidadArbustos, dificultad)
 
-    /*if (dificultad >= 2) {
-      generador.crearsuperCarameloAleatoriamente()
-    }*/
   }
 }
 
