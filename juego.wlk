@@ -20,8 +20,11 @@ object generador {
     })
 
     (1..alto - 1).forEach({ y =>
-      self.agregarBorde(game.at(0, y))
-      if (y != meta.position().y()) {
+      //self.agregarBorde(game.at(0, y))
+      if (y != puertaSiguienteNivel.position().y()) {
+        self.agregarBorde(game.at(0, y))
+      }
+      if (y != puertaSiguienteNivel.position().y()) {
         self.agregarBorde(game.at(ancho, y))
       }
     })
@@ -45,8 +48,9 @@ object generador {
       hermanos.position(),
       contadorDeCaramelos.position(),
       vidas.position(),
-      meta.position()
-    ] + meta.posicionesProhibidas()
+      puertaSiguienteNivel.position(),
+      puertaNivelAnterior.position()
+    ] + puertaSiguienteNivel.posicionesProhibidas()
 
     if (game.hasVisual(entradaTienda)) {
       return base + [entradaTienda.position()]
@@ -188,18 +192,9 @@ object administradorDeNiveles {
   }
 }
 
-object meta {
-  method position() = game.at(game.width() - 1, 2)
-  method solido() = false 
-  method image() = "puerta.png"
-
-  method interactuar() {
-    if (not inventario.tieneLlave()){ 
-      game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.") } 
-      else { game.say(hermanos, "¡Usamos la llave para avanzar!") 
-        inventario.resetearLlave() 
-        administradorDeNiveles.pasarASiguienteNivel() } 
-  }
+class Puerta inherits Visual {
+  override method image() = "puerta.png"
+  override method solido() = false
 
   method posicionesProhibidas() {
     return (-3..0).map({ dx =>
@@ -209,6 +204,30 @@ object meta {
     }).flatten()
   }
 }
+
+class PuertaSiguienteNivel inherits Puerta {
+  override method interactuar() {
+    if (not inventario.tieneLlave()) {
+      game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
+    } else if (contadorDeCaramelos.cantidad() < 2) {
+      game.say(hermanos, "¡Tenemos la llave, pero aún nos faltan caramelos para avanzar!")
+    } else {
+      game.say(hermanos, "¡Usamos la llave y los caramelos para avanzar al siguiente nivel!")
+      inventario.resetearLlave()
+      administradorDeNiveles.pasarASiguienteNivel()
+    }
+  }
+}
+
+class PuertaNivelAnterior inherits Puerta {
+  override method interactuar() {
+    game.say(hermanos, "¡No podemos volver al nivel anterior! Debemos seguir adelante.")
+  }
+}
+
+object puertaSiguienteNivel inherits PuertaSiguienteNivel(position = game.at(18, 5)) {}
+object puertaNivelAnterior inherits PuertaNivelAnterior(position = game.at(0, 5)) {}
+
 
 object entradaTienda {
   var property position = game.at(17, 1)
