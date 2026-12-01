@@ -9,7 +9,7 @@ import pantallaDeInicio.*
 object hermanos {
   var property position = game.at(3, 7)
   var property conQuienHablo = null
-  var superCarameloActual = null
+  var saltearPregunta = false
   var bloqueado = false
   
   method image() = "fantasmasboo.png"
@@ -22,6 +22,16 @@ object hermanos {
 
   method desbloquear() { 
     bloqueado = false 
+  }
+
+  method activarSalteoPregunta() { 
+    saltearPregunta = true
+  }
+
+  method puedeSaltearPregunta() = saltearPregunta
+
+  method consumirSalteoPregunta() { 
+    saltearPregunta = false
   }
 
   method mover(direccion) {
@@ -40,11 +50,11 @@ object hermanos {
     }
   }
 
- method usarSuperCaramelo() {
-    inventario.superCarameloEnUso(superCarameloActual)
+  method usarPrimerSuperCaramelo() { 
+    inventario.usarPrimerSuperCaramelo() 
   }
 
-  method guardarSuperCaramelo() {
+  /*method guardarSuperCaramelo() {
     if (superCarameloActual != null) {
       inventario.guardarSuperCaramelo(superCarameloActual)
       superCarameloActual = null
@@ -54,10 +64,10 @@ object hermanos {
   method cambiarDeSuperCaramelo(_superCarameloNuevo) {
     inventario.cambiarDeSuperCaramelo(_superCarameloNuevo, superCarameloActual)
     superCarameloActual = _superCarameloNuevo
-  }
+  }*/
 }
 
-object inventario {
+/*object inventario {
   var property superCaramelos = #{}
   var property caramelos = #{}
   const property maximo = 4
@@ -154,6 +164,79 @@ object inventario {
   method resetearLlave(){ 
     tieneLlave = false 
   }
+}*/
+
+object inventario {
+  var property superCaramelos = []
+  var property caramelos = #{}
+  const property maximo = 4
+  var property image = "inventario.jpg"
+  const property dueñoDelInventario = hermanos
+  const property position = game.at(9, 9)
+  var tieneLlave = false
+
+  method guardarCaramelo(unTipo) {
+    const existente = caramelos.findOrDefault({ entrada => entrada.tipo() == unTipo }, null)
+    if (existente != null) {
+      existente.sumar(1)
+    } else {
+      caramelos.add(new EntradaCaramelo(tipo = unTipo, cantidad = 1))
+    }
+  }
+
+  method consumirCaramelos(unaCantidad) {
+    var restantesPorQuitar = unaCantidad
+    caramelos.forEach({ entrada =>
+      if (restantesPorQuitar > 0 and entrada.cantidad() > 0) {
+        const aQuitar = entrada.cantidad().min(restantesPorQuitar)
+        entrada.restar(aQuitar)
+        restantesPorQuitar -= aQuitar
+      }
+    })
+    caramelos = caramelos.filter({ entrada => entrada.cantidad() > 0 })
+    contadorDeCaramelos.restarCantidad(unaCantidad)
+  }
+
+  method guardarSuperCaramelo(_superCaramelo) {
+    if (self.estaLleno()) {
+      self.error("¡El inventario de super caramelos está lleno!")
+    }
+    superCaramelos.add(_superCaramelo)
+  }
+
+  method usarSuperCaramelo(_superCaramelo) {
+    if (superCaramelos.contains(_superCaramelo)) {
+      superCaramelos.remove(_superCaramelo)
+      _superCaramelo.usar()
+    } else {
+      game.say(dueñoDelInventario, "El super caramelo no está en el inventario.")
+    }
+  }
+
+  method usarPrimerSuperCaramelo() {
+    if (not superCaramelos.isEmpty()) {
+      const unSuper = superCaramelos.first()
+      superCaramelos.remove(unSuper)
+      unSuper.usar()
+    } else {
+      game.say(dueñoDelInventario, "¡No tenés super caramelos en el inventario!")
+    }
+  }
+
+  method estaLleno() {
+    return superCaramelos.size() >= maximo
+  }
+
+  method guardarLlave() { 
+    tieneLlave = true 
+    game.say(dueñoDelInventario, "¡Encontré la llave del nivel!") 
+  } 
+  
+  method tieneLlave() = tieneLlave 
+
+  method resetearLlave() { 
+    tieneLlave = false 
+  }
 }
 object vidas {
   var cantDeVida = 7
@@ -163,9 +246,11 @@ object vidas {
       return "vida-" + cantDeVida.toString() + ".png"
   }
 
-  //method perderMediaVida() {
+  method ganarVida() { 
+    cantDeVida = (cantDeVida + 1).min(7) 
+  }
+
   method perderVida() {
-    //cantDeVida = (cantDeVida - 1).max(0)
     cantDeVida = (cantDeVida - 2).max(0)
     if (cantDeVida == 0) {
       pantallaGameOver.mostrar()

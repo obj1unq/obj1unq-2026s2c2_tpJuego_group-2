@@ -17,7 +17,13 @@ class Ladron inherits Visual {
   }
   method asaltarHermanos() {
     if (not esperandoRespuesta and not hizoPregunta) {
-      self.hacerPregunta()
+      if (hermanos.puedeSaltearPregunta()) {
+        hermanos.consumirSalteoPregunta()
+        cartelPregunta.text("¡Tenías un Super Caramelo Escudo! Te dejó pasar sin preguntar.")
+        hizoPregunta = true
+        game.schedule(2500, { cartelPregunta.text("") })
+      } else{
+          self.hacerPregunta()}
     }
   }
 
@@ -33,7 +39,7 @@ class Ladron inherits Visual {
       if (pregunta.esCorrecta(unaRespuesta)) {
         cartelPregunta.text("¡Rayos, es correcto! Te salvaste...")
       } else {
-        self.robarCaramelo()
+        //self.robarCaramelo()
         //vidas.perderMediaVida()
         vidas.perderVida()
       }
