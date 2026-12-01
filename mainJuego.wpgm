@@ -4,75 +4,81 @@ import direccionesConSolidos.*
 import ladronYArbusto.*
 import caramelos.*
 import hermanos.*
-import manager.*
+import pantallaDeInicio.*
 
  const arriba = new Arriba()
- const abajo = new Abajo()
- const derecha = new Derecha()
- const izquierda = new Izquierda() 
- 
+const abajo = new Abajo()
+const derecha = new Derecha()
+const izquierda = new Izquierda()
+
 object config {
-	method configurarEscenario() {
-		game.title("¡boo?")
-		game.cellSize(100)
-		game.height(10)
-		game.width(20)
-		game.boardGround("1erfondo.gif")
-		cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
+  method iniciarJuego() {
+    if (pantallaInicio.estaActiva()) {
+      pantallaInicio.cerrar()
+      self.configurarEscenario()
+      self.cargarEscenarioInicial()
+    }
+  }
 
+  method configurarEscenario() {
+    game.boardGround("1erfondo.gif")
+    cartelPregunta.position(game.at((game.width() - 1) / 2, 0))
 
-		const musicaFondo = game.sound("musica_general.mp3")
-		musicaFondo.shouldLoop(true)
-		musicaFondo.volume(0.5)
-		game.schedule(100, { musicaFondo.play() })
-	}
+    const musicaFondo = game.sound("musica_general.mp3")
+    musicaFondo.shouldLoop(true)
+    musicaFondo.volume(0.5)
+    game.schedule(100, { musicaFondo.play() })
+  }
 
+  method cargarEscenarioInicial() {
+    generador.generarBosqueSolido()
+
+    game.addVisual(vidas)
+    game.addVisual(contadorDeCaramelos)
+    //game.addVisual(inventario)
+    game.addVisual(meta)
+
+    4.times({ _ => generador.crearArbustoAleatoriamente() })
+    3.times({ _ => generador.crearCarameloAleatoriamente() })
+    3.times({ _ => generador.crearsuperCarameloAleatoriamente() })
+
+    game.addVisual(cartelPregunta)
+
+    game.onCollideDo(
+      hermanos,
+      { algoColisionado => algoColisionado.interactuar() }
+    )
+    game.addVisual(hermanos)
+  }
+
+  method teclas() {
+    keyboard.enter().onPressDo({ self.iniciarJuego() })
 	
-	method teclas() {
-		keyboard.w().onPressDo({hermanos.mover(arriba)})
-        keyboard.s().onPressDo({hermanos.mover(abajo)})
-        keyboard.a().onPressDo({hermanos.mover(izquierda)})
-        keyboard.d().onPressDo({hermanos.mover(derecha)})
-		keyboard.v().onPressDo({hermanos.responder("v") })
-		keyboard.f().onPressDo({hermanos.responder("f") })
-		keyboard.y().onPressDo({ vendedor.aceptarIntercambio() })
-        keyboard.n().onPressDo({ vendedor.rechazarIntercambio() })
-	}
+// Asocia cada tecla del juego con su acción
+// y evita repetir la validación que bloquea los controles mientras la pantalla de inicio está activa.
+    const atajos = [
+      [keyboard.w(), { hermanos.mover(arriba) }],
+      [keyboard.s(), { hermanos.mover(abajo) }],
+      [keyboard.a(), { hermanos.mover(izquierda) }],
+      [keyboard.d(), { hermanos.mover(derecha) }],
+      [keyboard.v(), { hermanos.responder("v") }],
+      [keyboard.f(), { hermanos.responder("f") }],
+      [keyboard.y(), { vendedor.aceptarIntercambio() }],
+      [keyboard.n(), { vendedor.rechazarIntercambio() }]
+    ]
+
+    atajos.forEach({ par =>
+      par.get(0).onPressDo({
+        if (not pantallaInicio.estaActiva()) {
+          par.get(1).apply()
+        }
+      })
+    })
+  }
 }
 
-
-
 program booGame {
-	config.configurarEscenario()
-	config.teclas()
-	generador.generarBosqueSolido()
-
-	game.addVisual(vidas)
-
-	
-	
-	game.addVisual(contadorDeCaramelos)
-	//game.addVisual(inventario)
-	game.addVisual(meta)
-
-
-	generador.crearArbustoAleatoriamente()
-	generador.crearArbustoAleatoriamente()
-	generador.crearArbustoAleatoriamente()
-	generador.crearArbustoAleatoriamente()
-	generador.crearCarameloAleatoriamente()
-	generador.crearCarameloAleatoriamente()
-	generador.crearCarameloAleatoriamente()
-	generador.crearsuperCarameloAleatoriamente()
-	generador.crearsuperCarameloAleatoriamente()
-	generador.crearsuperCarameloAleatoriamente()
-
-	game.addVisual(cartelPregunta)
-
-	game.onCollideDo(
-		hermanos,
-		{ algoColisionado => algoColisionado.interactuar() }
-	)
-	game.addVisual(hermanos)
-	game.start()
+  pantallaInicio.mostrar()
+  config.teclas()
+  game.start()
 }
