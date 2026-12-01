@@ -20,8 +20,10 @@ object generador {
     })
 
     (1..alto - 1).forEach({ y =>
-      self.agregarBorde(game.at(0, y))
-      if (y != meta.position().y()) {
+      if (y != puertaNivelAnterior.position().y()) {
+        self.agregarBorde(game.at(0, y))
+      }
+      if (y != puertaSiguienteNivel.position().y()) {
         self.agregarBorde(game.at(ancho, y))
       }
     })
@@ -46,8 +48,9 @@ object generador {
       hermanos.position(),
       contadorDeCaramelos.position(),
       vidas.position(),
-      meta.position()
-    ] + meta.posicionesProhibidas()
+      puertaSiguienteNivel.position(),
+      puertaNivelAnterior.position()
+    ] + puertaSiguienteNivel.posicionesProhibidas()
 
     if (administradorDeNiveles.debeAparecerEntradaTienda() or game.hasVisual(entradaTienda)) {
       return base + [entradaTienda.position()]
@@ -109,7 +112,7 @@ object generador {
     const cantCaramelos = (minCaramelos..maxCaramelos).anyOne()
     const cantLadrones = (minLadrones..maxLadrones).anyOne()
 
-    const contenidos = []
+    const contenidos = ["llave"] // Siempre hay una llave en el nivel, que se guarda en el inventario al encontrarla
 
     cantCaramelos.times({ _ => contenidos.add("caramelo") })
     cantLadrones.times({ _ => contenidos.add("ladron") })
@@ -154,9 +157,13 @@ object administradorDeNiveles {
   }
 
   method cargarNivelActual() {
+    inventario.resetearLlave()
     generador.limpiarNivelAnterior()
-    if (not game.hasVisual(meta)) {
-      game.addVisual(meta)
+    if (not game.hasVisual(puertaSiguienteNivel)) {
+      game.addVisual(puertaSiguienteNivel)
+    }
+    if (not game.hasVisual(puertaNivelAnterior)) {
+      game.addVisual(puertaNivelAnterior)
     }
     game.boardGround(fondos.anyOne())
     hermanos.position(game.at(1, 5))
@@ -181,25 +188,9 @@ object administradorDeNiveles {
   }
 }
 
-object meta {
-  method position() = game.at(game.width() - 1, 2)
-  method solido() = false
-  method image() = "puerta.png"
-
-  method interactuar() {
-    if (administradorDeNiveles.debeAparecerEntradaTienda()) {
-      game.say(hermanos, "¡Hay una tienda en este nivel! Entrá por la tienda para continuar.")
-    } else if (contadorDeCaramelos.cantidad() >= 2) {
-      if (administradorDeNiveles.dificultad() == 9) {
-        administradorDeNiveles.pasarASiguienteNivel()
-      } else {
-        game.say(hermanos, "¡Cumplimos el objetivo! Avanzamos al siguiente nivel.")
-        administradorDeNiveles.pasarASiguienteNivel()
-      }
-    } else {
-      game.say(hermanos, "¡Aún faltan caramelos para poder avanzar!")
-    }
-  }
+class Puerta inherits Visual {
+  override method image() = "puerta.png"
+  override method solido() = false
 
   method posicionesProhibidas() {
     return (-3..0).map({ dx =>
@@ -209,6 +200,31 @@ object meta {
     }).flatten()
   }
 }
+
+class PuertaSiguienteNivel inherits Puerta {
+  override method interactuar() {
+    if (administradorDeNiveles.debeAparecerEntradaTienda()) {
+      game.say(hermanos, "¡Hay una tienda en este nivel! Entrá por la tienda para continuar.")
+    } else if (not inventario.tieneLlave()) {
+      game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
+    } else if (contadorDeCaramelos.cantidad() < 2) {
+      game.say(hermanos, "¡Tenemos la llave, pero aún nos faltan caramelos para avanzar!")
+    } else {
+      game.say(hermanos, "¡Usamos la llave y los caramelos para avanzar al siguiente nivel!")
+      inventario.resetearLlave()
+      administradorDeNiveles.pasarASiguienteNivel()
+    }
+  }
+}
+
+class PuertaNivelAnterior inherits Puerta {
+  override method interactuar() {
+    game.say(hermanos, "¡No podemos volver al nivel anterior! Debemos seguir adelante.")
+  }
+}
+
+object puertaSiguienteNivel inherits PuertaSiguienteNivel(position = game.at(18, 5)) {}
+object puertaNivelAnterior inherits PuertaNivelAnterior(position = game.at(0, 5)) {}
 
 object entradaTienda {
   var property position = game.at(17, 1)
@@ -258,7 +274,7 @@ object vendedor {
 
   method interactuar() {
     if (not esperandoDecision) {
-      game.say(self, "¡Querés cambiar 3 caramelos por un super caramelo?.")
+      game.say(self, "¡Querés cambiar 3 caramelos por un super caramelo? Interactuá con los botones.")
       self.ofrecerIntercambio()
     }
   }
@@ -280,74 +296,8 @@ object vendedor {
         inventario.consumirCaramelos(3)
         const nuevoSuper = new SuperCaramelo(position = game.at(6, 5), tipoDeSuperCaramelo = ferreroRocher)
         inventario.guardarSuperCaramelo(nuevoSuper)
-        game.say(self, "¡Trato hecho! El supercaramelo se encuentra ya guardado en el inventario.")
+        game.say(self, "¡Trato hecho! Guardé tu super caramelo en el inventario.")
       } else if (contadorDeCaramelos.cantidad() >= 3 and inventario.estaLleno()) {
-        game.say(self, "¡Inventario lleno! No podés sumar más super caramelos.")
+        game.say(self, "¡Tenés el inventario lleno! No podés sumar más super caramelos.")
       } else {
-        game.say(self, "¡Necesitás al menos 3 caramelos para obtener un super caramelo!")
-      }
-    }
-  }
-
-  method rechazarIntercambio() {
-    if (esperandoDecision) {
-      self.ocultarBotones()
-      game.say(self, "¡Todo bien! Avisame si cambiás de opinión.")
-    }
-  }
-
-  method ocultarBotones() {
-    esperandoDecision = false
-    if (game.hasVisual(botonAceptar)) {
-      game.removeVisual(botonAceptar)
-    }
-    if (game.hasVisual(botonRechazar)) {
-      game.removeVisual(botonRechazar)
-    }
-  }
-}
-
-object tienda {
-  method entrar() {
-    game.say(hermanos, "¡Entramos a la tienda!")
-    generador.limpiarNivelAnterior()
-    if (game.hasVisual(meta)) {
-      game.removeVisual(meta)
-    }
-    game.boardGround("tienda.png")
-    hermanos.position(game.at(2, 5))
-    if (not game.hasVisual(vendedor)) {
-      game.addVisual(vendedor)
-    }
-    if (not game.hasVisual(exhibidorSuperCaramelo)) {
-      game.addVisual(exhibidorSuperCaramelo)
-    }
-    if (not game.hasVisual(salidaTienda)) {
-      game.addVisual(salidaTienda)
-    }
-  }
-
-  method salir() {
-    vendedor.ocultarBotones()
-    if (game.hasVisual(vendedor)) {
-      game.removeVisual(vendedor)
-    }
-    if (game.hasVisual(exhibidorSuperCaramelo)) {
-      game.removeVisual(exhibidorSuperCaramelo)
-    }
-    if (game.hasVisual(salidaTienda)) {
-      game.removeVisual(salidaTienda)
-    }
-    administradorDeNiveles.avanzarTrasTienda()
-  }
-}
-
-object salidaTienda {
-  var property position = game.at(1, 1)
-  method image() = "entradaSalidaTienda.png"
-  method solido() = false
-
-  method interactuar() {
-    tienda.salir()
-  }
-}
+        game.say(self, "¡Necesitás al menos 3
