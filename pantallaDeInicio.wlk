@@ -42,7 +42,7 @@ object pantallaGameOver {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("gameOver.png") // Asegurate de tener una imagen o gif 'gameOver.png' en assets
+    game.boardGround("gameOver.png")
     game.say(hermanos, "¡Game Over! Te quedaste sin vidas. Presioná R para reiniciar.")
   }
 
