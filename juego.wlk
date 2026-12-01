@@ -259,7 +259,7 @@ object botonRechazar {
 object exhibidorSuperCaramelo {
   var property position = game.at(7, 5)
   method image() = "super-ferreroRocher.png"
-  method solido() = true
+  method solido() = false
 
   method interactuar() {
     vendedor.interactuar()
@@ -300,73 +300,4 @@ object vendedor {
       } else if (contadorDeCaramelos.cantidad() >= 3 and inventario.estaLleno()) {
         game.say(self, "¡Tenés el inventario lleno! No podés sumar más super caramelos.")
       } else {
-        game.say(self, "¡Necesitás al menos 3 caramelos para obtener un super caramelo!")
-      }
-    }
-  }
-
-  method rechazarIntercambio() {
-    if (esperandoDecision) {
-      self.ocultarBotones()
-      game.say(self, "¡Todo bien! Avisame si cambiás de opinión.")
-    }
-  }
-
-  method ocultarBotones() {
-    esperandoDecision = false
-    if (game.hasVisual(botonAceptar)) {
-      game.removeVisual(botonAceptar)
-    }
-    if (game.hasVisual(botonRechazar)) {
-      game.removeVisual(botonRechazar)
-    }
-  }
-}
-
-object tienda {
-  method entrar() {
-    game.say(hermanos, "¡Entramos a la tienda!")
-    generador.limpiarNivelAnterior()
-    if (game.hasVisual(puertaSiguienteNivel)) {
-      game.removeVisual(puertaSiguienteNivel)
-    }
-    if (game.hasVisual(puertaNivelAnterior)) {
-      game.removeVisual(puertaNivelAnterior)
-    }
-    game.boardGround("fondoTienda.png")
-    hermanos.position(game.at(2, 5))
-    if (not game.hasVisual(vendedor)) {
-      game.addVisual(vendedor)
-    }
-    if (not game.hasVisual(exhibidorSuperCaramelo)) {
-      game.addVisual(exhibidorSuperCaramelo)
-    }
-    if (not game.hasVisual(salidaTienda)) {
-      game.addVisual(salidaTienda)
-    }
-  }
-
-  method salir() {
-    vendedor.ocultarBotones()
-    if (game.hasVisual(vendedor)) {
-      game.removeVisual(vendedor)
-    }
-    if (game.hasVisual(exhibidorSuperCaramelo)) {
-      game.removeVisual(exhibidorSuperCaramelo)
-    }
-    if (game.hasVisual(salidaTienda)) {
-      game.removeVisual(salidaTienda)
-    }
-    administradorDeNiveles.avanzarTrasTienda()
-  }
-}
-
-object salidaTienda {
-  var property position = game.at(1, 1)
-  method image() = "entradaSalidaTienda.png"
-  method solido() = false
-
-  method interactuar() {
-    tienda.salir()
-  }
-}
+        game.say(self, "¡Necesitás al menos 3
