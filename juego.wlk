@@ -419,3 +419,4 @@ object guardianBosque inherits Visual(position = game.at(10, 5)) {
     }
   }
 }
+

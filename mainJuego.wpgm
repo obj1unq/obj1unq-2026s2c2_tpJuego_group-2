@@ -18,7 +18,6 @@ object config {
   method iniciarJuego() {
     if (pantallaInicio.estaActiva()) {
       pantallaInicio.cerrar()
-	  hermanos.desbloquear()
 	  administradorDeNiveles.resetearTotalCaramelos()
       self.configurarEscenario()
       self.cargarEscenarioInicial()
@@ -28,7 +27,6 @@ object config {
     pantallaGameOver.cerrar()
 	pantallaVictoria.cerrar()
     vidas.resetear()
-	hermanos.desbloquear()
     contadorDeCaramelos.cantidad(0)
     inventario.resetearLlave()
     administradorDeNiveles.dificultad(1)
@@ -49,7 +47,6 @@ object config {
 
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
-    game.addVisual(inventario)
     //game.addVisual(inventario)
     //generador.crearArbustosDelNivel(7, administradorDeNiveles.dificultad())
     //3.times({ _ => generador.crearCarameloAleatoriamente() })
