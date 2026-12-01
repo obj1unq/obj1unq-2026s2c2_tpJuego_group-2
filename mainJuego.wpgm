@@ -35,7 +35,8 @@ object config {
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
     //game.addVisual(inventario)
-    game.addVisual(meta)
+    game.addVisual(puertaSiguienteNivel) 
+	  game.addVisual(puertaNivelAnterior)
 
     generador.crearArbustosDelNivel(7, administradorDeNiveles.dificultad())
     //3.times({ _ => generador.crearCarameloAleatoriamente() })
