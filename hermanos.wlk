@@ -61,9 +61,9 @@ object inventario {
   var property superCaramelos = #{}
   var property caramelos = #{}
   const property maximo = 4
-  var property image = "inventario.jpg"
+  var property image = "inventario.png"
   const property dueñoDelInventario = hermanos
-  const property position = game.at(9, 9)
+  const property position = game.at(10, 6)
   var tieneLlave = false
 
   method guardarCaramelo(unTipo) {
