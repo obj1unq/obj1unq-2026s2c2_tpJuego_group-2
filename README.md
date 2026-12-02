@@ -18,16 +18,17 @@ En el primer nivel los hermanos simplemente tienen que avanzar recogiendo los ca
 
 ## Reglas de Juego / Instrucciones
 
--flecha ↓: avanzar
-
--enter: recoger caramelo/arma
+-movimineto
+arriba : w
+abajo : s
+derecha : d
+izquierda : a
 
 -v: opción verdadera
 
 -f: opción falsa
 
 # Objetos con los que el personaje colisiona:
--Armas
 
 Las armas  aparecen repartidas por el escenario presentado.
 

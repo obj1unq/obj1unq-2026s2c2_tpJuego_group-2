@@ -127,11 +127,11 @@ describe "Pruebas de la Jerarquía de Super Caramelos" {
   }
 
   test "SuperCarameloVida otorga una vida adicional" {
-    vidas.perderVida() // Baja a 5
+    vidas.perderVida()
     const superVida = new SuperCarameloVida(position = game.at(1, 1))
     
     superVida.usar()
-    assert.equals("vida-6.png", vidas.image())
+    assert.equals("vida-7.png", vidas.image())
   }
 
   test "SuperCarameloSalteador activa el escudo de pregunta para los hermanos" {
@@ -152,18 +152,18 @@ describe "Pruebas de la Jerarquía de Super Caramelos" {
 
   test "Usar el primer super caramelo del inventario ejecuta su efecto y lo remueve" {
     const superVida = new SuperCarameloVida(position = game.at(1, 1))
-    vidas.perderVida() // Baja a 5
+    vidas.perderVida() 
 
     inventario.guardarSuperCaramelo(superVida)
     assert.equals(1, inventario.superCaramelos().size())
 
     hermanos.usarPrimerSuperCaramelo()
-    assert.equals("vida-6.png", vidas.image())
+    assert.equals("vida-7.png", vidas.image())
     assert.equals(0, inventario.superCaramelos().size())
   }
 
   test "Lanzar error al intentar guardar un super caramelo cuando el inventario está lleno" {
-    4.times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
+    inventario.maximo().times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
     assert.that(inventario.estaLleno())
 
     assert.throwsException({ 
@@ -225,7 +225,7 @@ describe "Pruebas de Ladrones y Arbustos" {
     const ladron = new Ladron(position = game.at(3, 7))
     ladron.interactuar()
 
-    assert.equals(game.at(9, 0), cartelPregunta.position())
+    assert.equals(game.at(5, 0), cartelPregunta.position())
     assert.notEquals("vacio.png", cartelPregunta.image())
   }
 }
@@ -316,11 +316,11 @@ describe "Pruebas del Comercio en la Tienda" {
     inventario.superCaramelos().clear()
   }
 
-  test "Intercambiar 3 caramelos con éxito por un Super Caramelo" {
+  test "Intercambiar 4 caramelos con éxito por un Super Caramelo" {
     inventario.guardarCaramelo(bonobom)
     inventario.guardarCaramelo(bonobom)
     inventario.guardarCaramelo(tita)
-    contadorDeCaramelos.cantidad(3)
+    contadorDeCaramelos.cantidad(4)
 
     vendedor.interactuar()
     vendedor.aceptarIntercambio()
@@ -329,7 +329,7 @@ describe "Pruebas del Comercio en la Tienda" {
     assert.equals(1, inventario.superCaramelos().size())
   }
 
-  test "Rechazar el intercambio si no se tienen al menos 3 caramelos" {
+  test "Rechazar el intercambio si no se tienen al menos 4 caramelos" {
     contadorDeCaramelos.cantidad(2)
 
     vendedor.interactuar()
@@ -340,7 +340,7 @@ describe "Pruebas del Comercio en la Tienda" {
   }
 
   test "Rechazar el intercambio si el inventario de super caramelos está lleno" {
-    4.times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
+    inventario.maximo().times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
     contadorDeCaramelos.cantidad(5)
 
     vendedor.interactuar()
