@@ -55,10 +55,12 @@ object inventario {
   var property superCaramelos = []
   var property caramelos = #{}
   const property maximo = 4
-  var property image = "inventario.jpg"
+  var property image = "inventario.png"
   const property dueñoDelInventario = hermanos
-  const property position = game.at(9, 9)
+  const property position = game.at(6, 4)
   var tieneLlave = false
+
+  method interactuar() {}
 
   method guardarCaramelo(unTipo) {
     const existente = caramelos.findOrDefault({ entrada => entrada.tipo() == unTipo }, null)
@@ -86,12 +88,18 @@ object inventario {
     if (self.estaLleno()) {
       self.error("¡El inventario de super caramelos está lleno!")
     }
+    _superCaramelo.marcarRecolectado()
+    self.quitarVisual(_superCaramelo)
     superCaramelos.add(_superCaramelo)
+    self.actualizarPosiciones()
+    game.addVisual(_superCaramelo)
   }
 
   method usarSuperCaramelo(_superCaramelo) {
     if (superCaramelos.contains(_superCaramelo)) {
+      self.quitarVisual(_superCaramelo)
       superCaramelos.remove(_superCaramelo)
+      self.actualizarPosiciones()
       _superCaramelo.usar()
     } else {
       game.say(dueñoDelInventario, "El super caramelo no está en el inventario.")
@@ -101,10 +109,27 @@ object inventario {
   method usarPrimerSuperCaramelo() {
     if (not superCaramelos.isEmpty()) {
       const unSuper = superCaramelos.first()
-      superCaramelos.remove(unSuper)
-      unSuper.usar()
+      self.usarSuperCaramelo(unSuper)
     } else {
       game.say(dueñoDelInventario, "¡No tenés super caramelos en el inventario!")
+    }
+  }
+
+  method actualizarPosiciones() {
+    var indice = 0
+    superCaramelos.forEach({ unSuper =>
+      unSuper.position(self.posicionSlot(indice))
+      indice += 1
+    })
+  }
+
+  method posicionSlot(indice) {
+    return game.at(position.x() + indice, position.y())
+  }
+
+  method quitarVisual(_superCaramelo) {
+    if (game.hasVisual(_superCaramelo)) {
+      game.removeVisual(_superCaramelo)
     }
   }
 
@@ -121,6 +146,13 @@ object inventario {
 
   method resetearLlave() { 
     tieneLlave = false 
+  }
+
+  method resetear() {
+    superCaramelos.forEach({ unSuper => self.quitarVisual(unSuper) })
+    superCaramelos = []
+    caramelos = #{}
+    tieneLlave = false
   }
 }
 

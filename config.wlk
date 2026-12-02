@@ -34,7 +34,7 @@ object config {
     vidas.resetear()
     hermanos.desbloquear()
     contadorDeCaramelos.resetear()
-    inventario.resetearLlave()
+    inventario.resetear()
     administradorDeNiveles.dificultad(1)
     administradorDeNiveles.resetearTotalCaramelos()
     
@@ -53,6 +53,7 @@ object config {
 
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
+    game.addVisual(inventario)
     administradorDeNiveles.añadirObjetos()
 
     cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
