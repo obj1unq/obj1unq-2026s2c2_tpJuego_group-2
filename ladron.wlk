@@ -19,9 +19,9 @@ class Ladron inherits Visual {
     if (not esperandoRespuesta and not hizoPregunta) {
       if (hermanos.puedeSaltearPregunta()) {
         hermanos.consumirSalteoPregunta()
-        cartelPregunta.text("¡Tenías un Super Caramelo Escudo! Te dejó pasar sin preguntar.")
+        cartelPregunta.mostrar("cartel-correcto.png")
         hizoPregunta = true
-        game.schedule(2500, { cartelPregunta.text("") })
+        game.schedule(2500, { cartelPregunta.ocultar() })
       } else {
         self.hacerPregunta()
       }
@@ -30,7 +30,7 @@ class Ladron inherits Visual {
 
   method hacerPregunta() {
     esperandoRespuesta = true
-    cartelPregunta.text(pregunta.texto())
+    cartelPregunta.mostrar(pregunta.imagen())
     hermanos.conQuienHablo(self)
     hermanos.bloquear()
   }
@@ -38,45 +38,42 @@ class Ladron inherits Visual {
   method responder(unaRespuesta) {
     if (esperandoRespuesta) {
       if (pregunta.esCorrecta(unaRespuesta)) {
-        cartelPregunta.text("¡Rayos, es correcto! Te salvaste...")
+        cartelPregunta.mostrar("pregunta 1-700.png")//"cartel-correcto.png")
       } else {
+        cartelPregunta.mostrar("pregunta 1-700.png")//"cartel-incorrecto.png")
         vidas.perderVida()
       }
-      game.schedule(2000, { cartelPregunta.text("") })
+      game.schedule(2000, { cartelPregunta.ocultar() })
       esperandoRespuesta = false
       hizoPregunta = true
       hermanos.desbloquear()
     }
   }
+}
 
-  method robarCaramelo() {
-    if (hermanos.tienenCaramelos()) {
-      contadorDeCaramelos.restarCaramelo()
-      cartelPregunta.text("¡Incorrecto! ¡Te robé un caramelo muajaja!")
-    } else {
-      cartelPregunta.text("¡Incorrecto! ¡No tienes caramelos para robar!")
+object cartelPregunta inherits Visual(position = game.at(5, 0)) { 
+  var property image = "pregunta 1-500.png"
+  override method solido() = false
+
+  method mostrar(nuevaImagen) {
+    image = nuevaImagen
+    if (not game.hasVisual(self)) { 
+      game.addVisual(self)
     }
+  }
+
+  method ocultar() {
+    if (game.hasVisual(self)) { 
+    game.removeVisual(self) }
   }
 }
 
-object cartelPregunta { 
-  var property position = game.at(0, 0)
-  var property text = "" 
-  method textColor() = "#ffffff" 
-  method textSize() = 100
-  method solido() = false
-}
-
 const preguntasDisponibles = [ 
-  new Pregunta(texto = "¿El sol es una estrella? (Presiona V o F)", respuestaCorrecta = "v"),  
-  new Pregunta(texto = "¿2 + 2 = 4? (Presiona V o F)", respuestaCorrecta = "v"),  
-  new Pregunta(texto = "¿Los peces vuelan? (Presiona V o F)", respuestaCorrecta = "f"), 
-  new Pregunta(texto = "¿Wollok es un lenguaje de objetos? (Presiona V o F)", respuestaCorrecta = "v"), 
-  new Pregunta(texto = "¿La luna es de queso? (Presiona V o F)", respuestaCorrecta = "f") 
+  new Pregunta(imagen = "pregunta 1-500.png", respuestaCorrecta = "v")  
 ]
 
 class Pregunta {
-  const property texto
+  const property imagen
   const property respuestaCorrecta
   method solido() = false
 

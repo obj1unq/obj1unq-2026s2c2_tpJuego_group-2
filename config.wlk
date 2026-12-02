@@ -43,8 +43,7 @@ object config {
   }
 
   method configurarEscenario() {
-    game.boardGround(administradorDeNiveles.fondoSegunNivel())
-    cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
+    //game.boardGround(administradorDeNiveles.fondoSegunNivel())
     if (not musicaFondo.played()) { musicaFondo.play() }
   }
 
@@ -58,7 +57,8 @@ object config {
 
     administradorDeNiveles.cargarNivelActual()
 
-    cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
+    //game.addVisual(cartelPregunta)
+    //cartelPregunta.position(game.at(5, 0))
 
     if (not game.hasVisual(hermanos)){
         game.onCollideDo(hermanos,

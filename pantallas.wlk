@@ -4,7 +4,7 @@ import generador.*
 import hermanos.*
 
 object fondoVisual inherits Visual(position = game.at(0, 0)) { 
-  var property imagenActual = game.boardGround("1erfondo.gif") 
+  var property imagenActual = "1erfondo.gif" 
   override method image() = imagenActual 
   override method solido() = false 
 }
@@ -24,7 +24,7 @@ object pantallaInicio {
     game.height(10)
     game.width(20)
 
-    fondoVisual.imagenActual("3erfondo.gif")
+    fondoVisual.imagenActual("1erfondo.gif")
 
     if (not game.hasVisual(botonStart)) {
       game.addVisual(botonStart)

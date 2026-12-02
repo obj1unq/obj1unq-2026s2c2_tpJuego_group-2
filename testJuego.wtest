@@ -220,6 +220,14 @@ describe "Pruebas de Ladrones y Arbustos" {
     assert.notThat(game.hasVisual(arbustoVacio))
     assert.that(game.getObjectsIn(game.at(5, 5)).any({ obj => obj.image() == "arbustoRevisado.png" }))
   }
+
+  test "Interactuar con el ladrón muestra la imagen de la pregunta en la posición central inferior" {
+    const ladron = new Ladron(position = game.at(3, 7))
+    ladron.interactuar()
+
+    assert.equals(game.at(9, 0), cartelPregunta.position())
+    assert.notEquals("vacio.png", cartelPregunta.image())
+  }
 }
 
 describe "Pruebas de Puertas y Transición de Niveles" {
