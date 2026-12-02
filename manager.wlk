@@ -35,7 +35,7 @@ class Visual {
   method interactuar() {}
 }
 
-object cartelAnuncio inherits Visual(position = game.at(9, 0)) {
+object cartelAnuncio inherits Visual(position = game.at(5, 0)) {
   var property image = "pregunta1.png" 
   
   override method solido() = false

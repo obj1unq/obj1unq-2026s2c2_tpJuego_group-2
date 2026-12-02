@@ -24,7 +24,8 @@ object pantallaInicio {
     game.height(10)
     game.width(20)
 
-    fondoVisual.imagenActual("1erfondo.gif")
+    fondoVisual.imagenActual("3erfondo.gif")
+    game.addVisual(fondoVisual)
 
     if (not game.hasVisual(botonStart)) {
       game.addVisual(botonStart)

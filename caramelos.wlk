@@ -83,7 +83,7 @@ class SuperCarameloVida inherits SuperCaramelo {
 
   override method usar() {
     vidas.ganarVida()
-    cartelAnuncio.mostrarPorTiempo("¡Usaste Super Caramelo de Vida! (+1 vida)", 3000)
+    cartelAnuncio.mostrarPorTiempo("respuesta22.png", 3000)
   }
 }
 
