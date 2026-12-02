@@ -54,13 +54,18 @@ object hermanos {
 object inventario {
   var property superCaramelos = []
   var property caramelos = #{}
-  const property maximo = 4
-  var property image = "inventario.png"
+  const property maximo = 3
+ 
   const property dueñoDelInventario = hermanos
-  const property position = game.at(6, 4)
+  const property position = game.at(0, 0)
   var tieneLlave = false
 
+ method solido() = false
   method interactuar() {}
+
+  method image() {
+    return "inventario" + superCaramelos.size().toString() + ".png"
+  }
 
   method guardarCaramelo(unTipo) {
     const existente = caramelos.findOrDefault({ entrada => entrada.tipo() == unTipo }, null)
@@ -91,15 +96,14 @@ object inventario {
     _superCaramelo.marcarRecolectado()
     self.quitarVisual(_superCaramelo)
     superCaramelos.add(_superCaramelo)
-    self.actualizarPosiciones()
-    game.addVisual(_superCaramelo)
+    
   }
 
   method usarSuperCaramelo(_superCaramelo) {
     if (superCaramelos.contains(_superCaramelo)) {
-      self.quitarVisual(_superCaramelo)
+     
       superCaramelos.remove(_superCaramelo)
-      self.actualizarPosiciones()
+      
       _superCaramelo.usar()
     } else {
       game.say(dueñoDelInventario, "El super caramelo no está en el inventario.")
