@@ -24,9 +24,8 @@ object botonRechazar inherits Boton(position = game.at(8, 6)) {
   }
 }
 
-object entradaTienda inherits Visual(position = game.at(18, 5)) {
+object entradaTienda inherits PuertaSiguienteNivel(position = game.at(18, 5)) {
   override method image() = "entradaSalidaTienda.png"
-  override method solido() = false
 
   override method interactuar() {
     if (not inventario.tieneLlave()) {

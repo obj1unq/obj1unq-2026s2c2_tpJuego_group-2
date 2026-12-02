@@ -8,16 +8,23 @@ class Puerta inherits Visual {
   override method image() = "puerta.png"
   override method solido() = false
 
+  method rangoX() = 0..0 
+  method rangoY() = 0..0
+
   method posicionesProhibidas() {
-    return (-3..0).map({ dx =>
-      (-1..1).map({ dy =>
+    return self.rangoX().flatMap({ dx =>
+      self.rangoY().map({ dy =>
         game.at(self.position().x() + dx, self.position().y() + dy)
       })
-    }).flatten()
+    })
   }
 }
 
 class PuertaSiguienteNivel inherits Puerta {
+
+  override method rangoX() = -3..0 
+  override method rangoY() = -1..1
+
   override method interactuar() {
       if (not inventario.tieneLlave()) {
       game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
@@ -30,6 +37,10 @@ class PuertaSiguienteNivel inherits Puerta {
 }
 
 class PuertaNivelAnterior inherits Puerta {
+
+  override method rangoX() = 0..3
+  override method rangoY() = -1..1
+  
   override method interactuar() {
     game.say(hermanos, "¡No podemos volver al nivel anterior! Debemos seguir adelante.")
   }

@@ -66,15 +66,16 @@ object generador {
     const base = [
       hermanos.position(),
       contadorDeCaramelos.position(),
-      vidas.position(),
-      puertaSiguienteNivel.position(),
-      puertaNivelAnterior.position()
-    ] + puertaSiguienteNivel.posicionesProhibidas()
+      vidas.position()
+    ] 
+    const elementosEspeciales = 
+    [puertaSiguienteNivel, puertaNivelAnterior, entradaTienda]
+    .filter({ obj => game.hasVisual(obj) })
 
-    if (administradorDeNiveles.debeAparecerEntradaTienda() or game.hasVisual(entradaTienda)) {
-      return base + [entradaTienda.position()]
-    }
-    return base
+    const areasBloqueadas = elementosEspeciales
+    .flatMap({ obj => obj.posicionesProhibidas() })
+    
+    return base + areasBloqueadas
   }
 
   method esPosicionValida(posicion) {
