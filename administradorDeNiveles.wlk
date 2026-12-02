@@ -12,7 +12,11 @@ object administradorDeNiveles {
   const nivelMaximo = 10
   var totalCaramelosGenerados = 0
   var descuentoCaramelos = 0
-  const fondos = ["1erfondo.gif", "2dofondo.gif", "3erfondo.gif"]
+
+  method irAlNivelFinal() { 
+    dificultad = nivelMaximo
+    self.cargarNivelActual()
+  }
 
   method resetearTotalCaramelos() { 
     totalCaramelosGenerados = 0
@@ -24,8 +28,16 @@ object administradorDeNiveles {
   }
 
   method caramelosRequeridosParaGanar() { 
-    return (totalCaramelosGenerados - descuentoCaramelos).max(0)
+    return if (totalCaramelosGenerados <= 10){ 10
+    } else{
+        (totalCaramelosGenerados - descuentoCaramelos).max(0)
+    }
   }
+
+  method fondoSegunNivel() { 
+    return if (dificultad <= 3) "1erfondo.gif" 
+        else if (dificultad <= 6) "2dofondo.gif" 
+            else "3erfondo.gif" }
 
   method pasarASiguienteNivel() {
     if (dificultad < nivelMaximo) {
@@ -48,7 +60,7 @@ object administradorDeNiveles {
     if (dificultad == nivelMaximo) {
       self.cargarNivelFinal()
     } else {
-      game.boardGround(fondos.anyOne())
+      game.boardGround(self.fondoSegunNivel())
       hermanos.position(game.at(1, 5))
       self.añadirObjetos()
 
@@ -61,7 +73,7 @@ object administradorDeNiveles {
   }
 
   method cargarNivelFinal() {
-    game.boardGround("fondoBosqueFinal.png")
+    game.boardGround("3erfondo.png")
     hermanos.position(game.at(1, 5))
 
     managerDeEscenario.agregar(puertaNivelAnterior) 
@@ -92,7 +104,6 @@ object administradorDeNiveles {
 
 object guardianBosque inherits Visual(position = game.at(10, 5)) {
   override method image() = "guardian.png"
-  override method solido() = true
 
   override method interactuar() {
     hermanos.bloquear()

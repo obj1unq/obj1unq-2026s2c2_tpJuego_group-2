@@ -43,7 +43,7 @@ object config {
   }
 
   method configurarEscenario() {
-    game.boardGround("1erfondo.gif")
+    game.boardGround(administradorDeNiveles.fondoSegunNivel())
     cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
     musicaFondo.play()
   }
@@ -54,7 +54,7 @@ object config {
     game.addVisual(vidas)
     game.addVisual(contadorDeCaramelos)
     game.addVisual(inventario)
-    administradorDeNiveles.añadirObjetos()
+    administradorDeNiveles.cargarNivelActual()
 
     cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
 
@@ -82,7 +82,8 @@ object config {
       [keyboard.f(), { hermanos.responder("f") }],
       [keyboard.y(), { vendedor.aceptarIntercambio() }],
       [keyboard.n(), { vendedor.rechazarIntercambio() }],
-      [keyboard.u(), { hermanos.usarPrimerSuperCaramelo() }]
+      [keyboard.u(), { hermanos.usarPrimerSuperCaramelo() }],
+      [keyboard.k(), { administradorDeNiveles.irAlNivelFinal() }]
     ]
 
     atajos.forEach({ par =>

@@ -287,7 +287,7 @@ describe "Pruebas de Puertas y Transición de Niveles" {
     assert.equals(3, administradorDeNiveles.dificultad())
     assert.notThat(inventario.tieneLlave())
   }
-  
+
   test "Entrar a la tienda con la llave consume la llave e ingresa a la tienda" {
     administradorDeNiveles.dificultad(3)
     administradorDeNiveles.cargarNivelActual()
@@ -416,5 +416,38 @@ describe "Pruebas de Reinicio de Juego tras Game Over o Victoria" {
     assert.equals(0, contadorDeCaramelos.cantidad())
     assert.notThat(inventario.tieneLlave())
     assert.notThat(hermanos.estaBloqueado())
+  }
+}
+
+describe "Pruebas de Cambio Progresivo de Fondos por Nivel" {
+
+  method initialize() {
+    game.clear()
+    game.width(20)
+    game.height(10)
+  }
+
+  test "Los niveles 1 a 3 utilizan el primer fondo" {
+    administradorDeNiveles.dificultad(1)
+    assert.equals("1erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+
+    administradorDeNiveles.dificultad(3)
+    assert.equals("1erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+  }
+
+  test "Los niveles 4 a 6 utilizan el segundo fondo" {
+    administradorDeNiveles.dificultad(4)
+    assert.equals("2dofondo.gif", administradorDeNiveles.fondoSegunNivel())
+
+    administradorDeNiveles.dificultad(6)
+    assert.equals("2dofondo.gif", administradorDeNiveles.fondoSegunNivel())
+  }
+
+  test "Los niveles 7 a 10 utilizan el tercer fondo" {
+    administradorDeNiveles.dificultad(7)
+    assert.equals("3erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+
+    administradorDeNiveles.dificultad(10)
+    assert.equals("3erfondo.gif", administradorDeNiveles.fondoSegunNivel())
   }
 }
