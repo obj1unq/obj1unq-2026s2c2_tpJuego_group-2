@@ -77,7 +77,10 @@ object administradorDeNiveles {
 
   method añadirObjetos() {
     managerDeEscenario.agregar(puertaSiguienteNivel) 
-    managerDeEscenario.agregar(puertaNivelAnterior)
+
+    if (dificultad > 1) {
+      managerDeEscenario.agregar(puertaNivelAnterior)
+    }
 
     const cantidadArbustos = (dificultad * 3 + 4).min(18)
     generador.crearArbustosDelNivel(cantidadArbustos, dificultad)

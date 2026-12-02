@@ -40,7 +40,7 @@ object generador {
     })
 
     (1..alto - 1).forEach({ y =>
-      if (y != puertaNivelAnterior.position().y()) {
+      if (administradorDeNiveles.dificultad() == 1 or (y != puertaNivelAnterior.position().y())) {
         self.agregarBorde(game.at(0, y))
       }
       if (y != puertaSiguienteNivel.position().y()) {
