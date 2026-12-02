@@ -79,9 +79,9 @@ object vendedor inherits Visual(position = game.at(7, 6)) {
       self.ocultarBotones()
       if (contadorDeCaramelos.cantidad() >= 3 and not inventario.estaLleno()) {
         inventario.consumirCaramelos(3)
-        const nuevoSuper = generador.crearSuperCarameloAleatorio(game.at(6, 5))
+        const nuevoSuper = generador.crearSuperCarameloAleatorio(inventario.position())
         inventario.guardarSuperCaramelo(nuevoSuper)
-        game.say(self, "¡Trato hecho! Guardé tu super caramelo en el inventario.")
+        game.say(self, "¡Trato hecho! Guardé tu super caramelo en el inventario (presiona U para usarlo).")
       } else if (contadorDeCaramelos.cantidad() >= 3 and inventario.estaLleno()) {
         game.say(self, "¡Tenés el inventario lleno! No podés sumar más super caramelos.")
       } else {

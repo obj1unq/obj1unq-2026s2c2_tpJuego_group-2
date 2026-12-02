@@ -65,11 +65,15 @@ class SuperCaramelo inherits Visual {
 
   method usar()
 
+  method marcarRecolectado() {
+    recolectado = true
+  }
+
   override method interactuar() {
-    if (not recolectado) {
+    if (not recolectado and not inventario.estaLleno()) {
       recolectado = true
+      managerDeEscenario.remover(self)
       inventario.guardarSuperCaramelo(self)
-      game.schedule(500, { managerDeEscenario.remover(self) })
     }
   }
 }

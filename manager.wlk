@@ -27,7 +27,7 @@ object managerDeEscenario {
 }
 
 class Visual {
-  const property position
+  var property position
 
   method image()
   method solido() = false
