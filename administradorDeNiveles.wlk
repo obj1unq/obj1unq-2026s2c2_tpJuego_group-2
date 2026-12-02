@@ -13,35 +13,38 @@ object administradorDeNiveles {
   var totalCaramelosGenerados = 0
   var descuentoCaramelos = 0
 
-  method irAlNivelFinal() { 
+  method irAlNivelFinal() {
     dificultad = nivelMaximo
     self.cargarNivelActual()
   }
 
-  method irATienda() { 
-    dificultad = 3 self.cargarNivelActual() 
+  method irATienda() {
+    dificultad = 3
+    self.cargarNivelActual()
   }
 
-  method resetearTotalCaramelos() { 
+  method resetearTotalCaramelos() {
     totalCaramelosGenerados = 0
     descuentoCaramelos = (5..15).anyOne()
   }
 
-  method registrarCaramelosGenerados(cantidad) { 
-    totalCaramelosGenerados += cantidad 
+  method registrarCaramelosGenerados(cantidad) {
+    totalCaramelosGenerados += cantidad
   }
 
-  method caramelosRequeridosParaGanar() { 
-    return if (totalCaramelosGenerados <= 10){ 10
-    } else{
-        (totalCaramelosGenerados - descuentoCaramelos).max(0)
+  method caramelosRequeridosParaGanar() {
+    return if (totalCaramelosGenerados <= 10) {
+      10
+    } else {
+      (totalCaramelosGenerados - descuentoCaramelos).max(0)
     }
   }
 
-  method fondoSegunNivel() { 
-    return if (dificultad <= 3) "1erfondo.gif" 
-        else if (dificultad <= 6) "2dofondo.gif" 
-            else "3erfondo.gif" }
+  method fondoSegunNivel() {
+    return if (dificultad <= 3) "1erfondo.gif"
+      else if (dificultad <= 6) "2dofondo.gif"
+      else "3erfondo.gif"
+  }
 
   method pasarASiguienteNivel() {
     if (dificultad < nivelMaximo) {
@@ -51,37 +54,31 @@ object administradorDeNiveles {
   }
 
   method avanzarTrasTienda() {
-    if (dificultad < nivelMaximo) {
-      dificultad = dificultad + 1
-      self.cargarNivelActual()
-    }
+    self.pasarASiguienteNivel()
   }
 
   method cargarNivelActual() {
     inventario.resetearLlave()
+    hermanos.desbloquear()
     generador.limpiarNivelAnterior()
-    
+    fondoVisual.imagenActual(self.fondoSegunNivel())
+    hermanos.position(game.at(1, 5))
+
     if (dificultad == nivelMaximo) {
       self.cargarNivelFinal()
     } else {
-      fondoVisual.imagenActual(self.fondoSegunNivel())
-      hermanos.position(game.at(1, 5))
       self.añadirObjetos()
     }
   }
 
   method cargarNivelFinal() {
-    fondoVisual.imagenActual("3erfondo.gif")
-    hermanos.position(game.at(1, 5))
-
-    managerDeEscenario.agregar(puertaNivelAnterior) 
+    managerDeEscenario.agregar(puertaNivelAnterior)
     managerDeEscenario.agregar(guardianBosque)
-
     cartelAnuncio.mostrarPorTiempo("respuesta15.png", 3000)
   }
 
   method debeAparecerEntradaTienda() {
-    return (dificultad % 3 == 0) and (dificultad < 9)
+    return (dificultad % 3 == 0) and (dificultad < nivelMaximo - 1)
   }
 
   method añadirObjetos() {

@@ -28,10 +28,12 @@ object botonRechazar inherits Boton(position = game.at(8, 6)) {
 object entradaTienda inherits PuertaSiguienteNivel(position = game.at(16, 6)) {
   override method image() = "entradaSalidaTienda.png"
 
+  override method posicionesProhibidas() = [self.position()]
+
   override method interactuar() {
     if (not inventario.tieneLlave()) {
-        cartelAnuncio.mostrarPorTiempo("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.", 3000)
-          } else {
+      cartelAnuncio.mostrarPorTiempo("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.", 3000)
+    } else {
       inventario.resetearLlave()
       tienda.entrar()
     }
