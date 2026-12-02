@@ -123,7 +123,7 @@ class EntradaCaramelo {
 class Llave inherits Visual { 
   var recolectada = false
 
-  override method image() = "llave.jpg" 
+  override method image() = "llave.png" 
   
   override method interactuar() { 
     if (not recolectada) { 
