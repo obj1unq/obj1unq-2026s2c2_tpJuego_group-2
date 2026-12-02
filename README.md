@@ -13,7 +13,8 @@ los hermanos tienen que avanzar en busca de caramelos entre los arbustos, sin em
 
 ## Capturas
 
-(agregar)
+<img width="1216" height="596" alt="imagen" src="https://github.com/user-attachments/assets/df0ac5db-57d4-4d58-9704-4ab220dd5650" />
+
 
 ## Reglas de Juego / Instrucciones
 
@@ -29,6 +30,7 @@ los hermanos tienen que avanzar en busca de caramelos entre los arbustos, sin em
 -f: opción falsa
 
 -y:comprar
+
 -n:recharzar
 
 # Objetos con los que el personaje colisiona:
@@ -39,6 +41,12 @@ son donde puede llegar a haber de todo de caramelos hasta ladrones, pero mas imp
 
 -Ladron
 se esconde en arbustos, puede aparecer o no, cuando aparece puede o: hacerte una pregunta de organización de computadoras, simplemente robarte 1 caramelo, o no hacer nada
+
+-puertas
+estas son para pasar de nivel, o para entrar a la tienda
+
+-superCaramelos
+estos son objetos los cuales el vendedor te va a ofrecer comprar por 4 caramelos
 
 ## Otros
 
