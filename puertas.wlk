@@ -46,5 +46,5 @@ class PuertaNivelAnterior inherits Puerta {
   }
 }
 
-object puertaSiguienteNivel inherits PuertaSiguienteNivel(position = game.at(18, 5)) {}
+object puertaSiguienteNivel inherits PuertaSiguienteNivel(position = game.at(19, 2)) {}
 object puertaNivelAnterior inherits PuertaNivelAnterior(position = game.at(0, 5)) {}
