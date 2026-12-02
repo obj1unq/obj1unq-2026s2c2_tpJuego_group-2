@@ -23,7 +23,6 @@ object config {
       pantallaInicio.cerrar()
       hermanos.desbloquear()
       administradorDeNiveles.resetearTotalCaramelos()
-      self.configurarEscenario()
       self.cargarEscenarioInicial()
     }
   }
@@ -38,16 +37,12 @@ object config {
     administradorDeNiveles.dificultad(1)
     administradorDeNiveles.resetearTotalCaramelos()
     
-    self.configurarEscenario()
     self.cargarEscenarioInicial()
   }
 
-  method configurarEscenario() {
-    //game.boardGround(administradorDeNiveles.fondoSegunNivel())
-    if (not musicaFondo.played()) { musicaFondo.play() }
-  }
 
   method cargarEscenarioInicial() {
+    if (not musicaFondo.played()) { musicaFondo.play() }
     generador.generarBosqueSolido()
 
     if (not game.hasVisual(fondoVisual)) { game.addVisual(fondoVisual) }
@@ -56,9 +51,6 @@ object config {
     if (not game.hasVisual(inventario)) { game.addVisual(inventario) }
 
     administradorDeNiveles.cargarNivelActual()
-
-    //game.addVisual(cartelPregunta)
-    //cartelPregunta.position(game.at(5, 0))
 
     if (not game.hasVisual(hermanos)){
         game.onCollideDo(hermanos,
@@ -69,7 +61,11 @@ object config {
   }
 
   method teclas() {
-    keyboard.enter().onPressDo({ self.iniciarJuego() })
+    keyboard.enter().onPressDo({ 
+        if (pantallaInicio.estaActiva()) { 
+            self.iniciarJuego() 
+            } else { cartelAnuncio.ocultar() }
+    })
     keyboard.r().onPressDo({ 
       if (pantallaGameOver.estaActiva() or pantallaVictoria.estaActiva()) {
         self.reiniciarJuego() 

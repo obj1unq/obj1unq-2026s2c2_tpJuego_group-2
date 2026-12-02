@@ -19,7 +19,7 @@ class Ladron inherits Visual {
     if (not esperandoRespuesta and not hizoPregunta) {
       if (hermanos.puedeSaltearPregunta()) {
         hermanos.consumirSalteoPregunta()
-        cartelPregunta.mostrar("cartel-correcto.png")
+        cartelPregunta.mostrar("respuesta1.png")
         hizoPregunta = true
         game.schedule(2500, { cartelPregunta.ocultar() })
       } else {
@@ -38,9 +38,9 @@ class Ladron inherits Visual {
   method responder(unaRespuesta) {
     if (esperandoRespuesta) {
       if (pregunta.esCorrecta(unaRespuesta)) {
-        cartelPregunta.mostrar("cartel-correcto.png")//"cartel-correcto.png")
+        cartelPregunta.mostrar("respuesta1.png")//"cartel-correcto.png")
       } else {
-        cartelPregunta.mostrar("cartel-incorrecto.png")//"cartel-incorrecto.png")
+        cartelPregunta.mostrar("respuesta2.png")//"cartel-incorrecto.png")
         vidas.perderVida()
       }
       game.schedule(2000, { cartelPregunta.ocultar() })
@@ -48,23 +48,6 @@ class Ladron inherits Visual {
       hizoPregunta = true
       hermanos.desbloquear()
     }
-  }
-}
-
-object cartelPregunta inherits Visual(position = game.at(5, 0)) { 
-  var property image = "pregunta1.png"
-  override method solido() = false
-
-  method mostrar(nuevaImagen) {
-    image = nuevaImagen
-    if (not game.hasVisual(self)) { 
-      game.addVisual(self)
-    }
-  }
-
-  method ocultar() {
-    if (game.hasVisual(self)) { 
-    game.removeVisual(self) }
   }
 }
 

@@ -67,12 +67,6 @@ object administradorDeNiveles {
       fondoVisual.imagenActual(self.fondoSegunNivel())
       hermanos.position(game.at(1, 5))
       self.añadirObjetos()
-
-      if (self.debeAparecerEntradaTienda()) {
-        game.say(hermanos, "¡Nivel " + dificultad.toString() + "! Encontrá la llave para entrar a la tienda.")
-      } else {
-        game.say(hermanos, "¡Avanzaste al nivel " + dificultad.toString() + "!")
-      }
     }
   }
 
@@ -83,7 +77,7 @@ object administradorDeNiveles {
     managerDeEscenario.agregar(puertaNivelAnterior) 
     managerDeEscenario.agregar(guardianBosque)
 
-    game.say(hermanos, "¡Llegamos al final del bosque! Debemos hablar con el Guardián para que nos deje salir.")
+    cartelAnuncio.mostrarPorTiempo("respuesta15.png", 3000)
   }
 
   method debeAparecerEntradaTienda() {
@@ -112,12 +106,12 @@ object guardianBosque inherits Visual(position = game.at(10, 5)) {
   override method interactuar() {
     hermanos.bloquear()
     const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
-    
+    cartelAnuncio.mostrarPorTiempo("respuesta16.png", 3000)
     if (contadorDeCaramelos.cantidad() >= requeridos) {
-      game.say(self, "¡Impresionante! Me entregaste los " + requeridos.toString() + " caramelos. ¡Ya podés irte del bosque!")
+      cartelAnuncio.mostrarPorTiempo("respuesta13.png", 3000)
       game.schedule(2500, { pantallaVictoria.mostrar() })
     } else {
-      game.say(self, "Mejor suerte en la próxima...")
+      cartelAnuncio.mostrarPorTiempo("respuesta14.png", 3000)
       game.schedule(2500, { pantallaGameOver.mostrar() })
     }
   }

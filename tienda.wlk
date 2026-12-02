@@ -30,9 +30,8 @@ object entradaTienda inherits PuertaSiguienteNivel(position = game.at(18, 8)) {
 
   override method interactuar() {
     if (not inventario.tieneLlave()) {
-      game.say(hermanos, "¡La tienda está cerrada! Necesitamos encontrar la llave del nivel.")
-    } else {
-      game.say(hermanos, "¡Usamos la llave para entrar a la tienda!")
+        cartelAnuncio.mostrarPorTiempo("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.", 3000)
+          } else {
       inventario.resetearLlave()
       tienda.entrar()
     }
@@ -65,7 +64,7 @@ object vendedor inherits Visual(position = game.at(7, 6)) {
 
   override method interactuar() {
     if (not esperandoDecision) {
-      game.say(self, "¡Querés cambiar 3 caramelos por un super caramelo? Interactuá con los botones.")
+      cartelAnuncio.mostrarPorTiempo("respuesta8.png", 3000)
       self.ofrecerIntercambio()
     }
   }
@@ -83,15 +82,15 @@ object vendedor inherits Visual(position = game.at(7, 6)) {
   method aceptarIntercambio() {
     if (esperandoDecision) {
       self.ocultarBotones()
-      if (contadorDeCaramelos.cantidad() >= 3 and not inventario.estaLleno()) {
-        inventario.consumirCaramelos(3)
+      if (contadorDeCaramelos.cantidad() >= 4 and not inventario.estaLleno()) {
+        inventario.consumirCaramelos(4)
         const nuevoSuper = generador.crearSuperCarameloAleatorio(inventario.position())
         inventario.guardarSuperCaramelo(nuevoSuper)
-        game.say(self, "¡Trato hecho! Guardé tu super caramelo en el inventario (presiona U para usarlo).")
-      } else if (contadorDeCaramelos.cantidad() >= 3 and inventario.estaLleno()) {
-        game.say(self, "¡Tenés el inventario lleno! No podés sumar más super caramelos.")
+        cartelAnuncio.mostrarPorTiempo("respuesta9.png", 3000)
+      } else if (contadorDeCaramelos.cantidad() >= 4 and inventario.estaLleno()) {
+        cartelAnuncio.mostrarPorTiempo("respuesta10.png", 3000)
       } else {
-        game.say(self, "¡Necesitás al menos 3 caramelos para intercambiar!")
+        cartelAnuncio.mostrarPorTiempo("respuesta11.png", 3000)
       }
     }
   }
@@ -99,7 +98,7 @@ object vendedor inherits Visual(position = game.at(7, 6)) {
   method rechazarIntercambio() {
     if (esperandoDecision) {
       self.ocultarBotones()
-      game.say(self, "¡Todo bien! Avisame si cambiás de opinión.")
+      cartelAnuncio.mostrarPorTiempo("respuesta12.png", 3000)
     }
   }
 
@@ -116,7 +115,7 @@ object vendedor inherits Visual(position = game.at(7, 6)) {
 
 object tienda {
   method entrar() {
-    game.say(hermanos, "¡Entramos a la tienda!")
+    cartelAnuncio.mostrarPorTiempo("respuesta7.png", 2000)
     generador.limpiarNivelAnterior()
     if (game.hasVisual(puertaSiguienteNivel)) {
       game.removeVisual(puertaSiguienteNivel)
@@ -124,7 +123,7 @@ object tienda {
     if (game.hasVisual(puertaNivelAnterior)) {
       game.removeVisual(puertaNivelAnterior)
     }
-    
+
     fondoVisual.imagenActual("tienda.png")
 
     hermanos.position(game.at(2, 5))

@@ -27,9 +27,9 @@ class PuertaSiguienteNivel inherits Puerta {
 
   override method interactuar() {
       if (not inventario.tieneLlave()) {
-      game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
+      cartelAnuncio.mostrarPorTiempo("respuesta17.png", 3000)
     } else {
-      game.say(hermanos, "¡Usamos la llave para avanzar al siguiente nivel!")
+      cartelAnuncio.mostrarPorTiempo("respuesta18.png", 3000)
       inventario.resetearLlave()
       administradorDeNiveles.pasarASiguienteNivel()
     }
@@ -40,9 +40,9 @@ class PuertaNivelAnterior inherits Puerta {
 
   override method rangoX() = 0..3
   override method rangoY() = -1..1
-  
+
   override method interactuar() {
-    game.say(hermanos, "¡No podemos volver al nivel anterior! Debemos seguir adelante.")
+    cartelAnuncio.mostrarPorTiempo("respuesta19.png", 3000)
   }
 }
 

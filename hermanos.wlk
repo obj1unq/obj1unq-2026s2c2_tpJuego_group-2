@@ -1,6 +1,7 @@
 import wollok.game.*
 import caramelos.*
 import pantallas.*
+import manager.*
 
 object hermanos {
   var property position = game.at(3, 7)
@@ -91,7 +92,7 @@ object inventario {
 
   method guardarSuperCaramelo(_superCaramelo) {
     if (self.estaLleno()) {
-      self.error("¡El inventario de super caramelos está lleno!")
+      self.error("respuesta6.png")
     }
     _superCaramelo.marcarRecolectado()
     self.quitarVisual(_superCaramelo)
@@ -106,7 +107,7 @@ object inventario {
       
       _superCaramelo.usar()
     } else {
-      game.say(dueñoDelInventario, "El super caramelo no está en el inventario.")
+      cartelAnuncio.mostrarPorTiempo("respuesta5.png", 3000)
     }
   }
 
@@ -115,7 +116,7 @@ object inventario {
       const unSuper = superCaramelos.first()
       self.usarSuperCaramelo(unSuper)
     } else {
-      game.say(dueñoDelInventario, "¡No tenés super caramelos en el inventario!")
+      cartelAnuncio.mostrarPorTiempo("respuesta5.png", 3000)
     }
   }
 
@@ -143,7 +144,7 @@ object inventario {
 
   method guardarLlave() { 
     tieneLlave = true 
-    game.say(dueñoDelInventario, "¡Encontré la llave del nivel!") 
+    cartelAnuncio.mostrarPorTiempo("respuesta4.png", 3000)
   } 
   
   method tieneLlave() = tieneLlave 

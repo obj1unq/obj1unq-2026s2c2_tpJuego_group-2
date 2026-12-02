@@ -83,7 +83,7 @@ class SuperCarameloVida inherits SuperCaramelo {
 
   override method usar() {
     vidas.ganarVida()
-    game.say(hermanos, "¡Usaste Super Caramelo de Vida! (+1 vida)")
+    cartelAnuncio.mostrarPorTiempo("¡Usaste Super Caramelo de Vida! (+1 vida)", 3000)
   }
 }
 
@@ -92,7 +92,7 @@ class SuperCarameloSalteador inherits SuperCaramelo {
 
   override method usar() {
     hermanos.activarSalteoPregunta()
-    game.say(hermanos, "¡Escudo activo! Saltearemos la próxima pregunta del ladrón.")
+    cartelAnuncio.mostrarPorTiempo("respuesta20.png", 3000)
   }
 }
 
@@ -101,7 +101,7 @@ class SuperCarameloDoble inherits SuperCaramelo {
 
   override method usar() {
     contadorDeCaramelos.activarCaramelosDobles(10)
-    game.say(hermanos, "¡Potenciador activo! Los próximos 10 caramelos valen doble.")
+    cartelAnuncio.mostrarPorTiempo("respuesta21.png", 3000)
   }
 }
 

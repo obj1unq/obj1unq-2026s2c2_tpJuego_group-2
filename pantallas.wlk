@@ -48,7 +48,6 @@ object pantallaGameOver {
     activa = true
     generador.limpiarNivelAnterior()
     fondoVisual.imagenActual("gameover.png")
-    game.say(hermanos, "¡Game Over! Te quedaste sin vidas. Presioná R para reiniciar.")
   }
 
   method cerrar() {
@@ -65,7 +64,6 @@ object pantallaVictoria {
     activa = true
     generador.limpiarNivelAnterior()
     fondoVisual.imagenActual("youwin.png")
-    game.say(hermanos, "¡VICTORIA! Lograste escapar del bosque. Presioná R para jugar de nuevo.")
   }
 
   method cerrar() {
