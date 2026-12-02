@@ -24,12 +24,18 @@ object botonRechazar inherits Boton(position = game.at(8, 6)) {
   }
 }
 
-object entradaTienda inherits Visual(position = game.at(17, 1)) {
+object entradaTienda inherits Visual(position = game.at(18, 5)) {
   override method image() = "entradaSalidaTienda.png"
   override method solido() = false
 
   override method interactuar() {
-    tienda.entrar()
+    if (not inventario.tieneLlave()) {
+      game.say(hermanos, "¡La tienda está cerrada! Necesitamos encontrar la llave del nivel.")
+    } else {
+      game.say(hermanos, "¡Usamos la llave para entrar a la tienda!")
+      inventario.resetearLlave()
+      tienda.entrar()
+    }
   }
 }
 

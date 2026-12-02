@@ -242,19 +242,61 @@ describe "Pruebas de Puertas y Transición de Niveles" {
     assert.notThat(inventario.tieneLlave())
   }
 
-  test "En nivel con tienda (Nivel 3), la puerta normal exige ir por la tienda" {
-    administradorDeNiveles.dificultad(3)
-    inventario.guardarLlave()
-
-    puertaSiguienteNivel.interactuar()
-    assert.equals(3, administradorDeNiveles.dificultad()) // Se mantiene en el nivel 3
-  }
-
   test "PuertaNivelAnterior no permite retroceder nivel" {
     administradorDeNiveles.dificultad(2)
     puertaNivelAnterior.interactuar()
     
     assert.equals(2, administradorDeNiveles.dificultad())
+  }
+
+  test "En el Nivel 9 NO aparece la tienda y se coloca la puertaSiguienteNivel" {
+    administradorDeNiveles.dificultad(9)
+    administradorDeNiveles.cargarNivelActual()
+
+    assert.notThat(administradorDeNiveles.debeAparecerEntradaTienda())
+    assert.that(game.hasVisual(puertaSiguienteNivel))
+    assert.notThat(game.hasVisual(entradaTienda))
+  }
+
+  test "Atravesar la puertaSiguienteNivel en el Nivel 9 con la llave avanza al Nivel 10 (Bosque Final)" {
+    administradorDeNiveles.dificultad(9)
+    administradorDeNiveles.cargarNivelActual()
+    inventario.guardarLlave()
+
+    puertaSiguienteNivel.interactuar()
+
+    assert.equals(10, administradorDeNiveles.dificultad())
+    assert.that(game.hasVisual(guardianBosque)) // Confirma que se cargó el escenario final con el Guardián
+  }
+
+  test "En niveles con tienda (Nivel 3), entradaTienda reemplaza a puertaSiguienteNivel" {
+    administradorDeNiveles.dificultad(3)
+    administradorDeNiveles.cargarNivelActual()
+
+    assert.that(game.hasVisual(entradaTienda))
+    assert.notThat(game.hasVisual(puertaSiguienteNivel))
+  }
+
+  test "Entrar a la tienda sin la llave no permite ingresar" {
+    administradorDeNiveles.dificultad(3)
+    administradorDeNiveles.cargarNivelActual()
+
+    entradaTienda.interactuar()
+
+    // Sigue estando en el nivel 3 y no consumió ninguna llave
+    assert.equals(3, administradorDeNiveles.dificultad())
+    assert.notThat(inventario.tieneLlave())
+  }
+  
+  test "Entrar a la tienda con la llave consume la llave e ingresa a la tienda" {
+    administradorDeNiveles.dificultad(3)
+    administradorDeNiveles.cargarNivelActual()
+    inventario.guardarLlave()
+
+    entradaTienda.interactuar()
+
+    assert.notThat(inventario.tieneLlave())
+    assert.that(game.hasVisual(vendedor)) 
   }
 }
 

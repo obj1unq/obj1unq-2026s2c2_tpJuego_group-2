@@ -41,7 +41,7 @@ object pantallaGameOver {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("gameOver.png")
+    game.boardGround("gameover.png")
     game.say(hermanos, "¡Game Over! Te quedaste sin vidas. Presioná R para reiniciar.")
   }
 
@@ -58,7 +58,7 @@ object pantallaVictoria {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("pantallaVictoria.png")
+    game.boardGround("youwin.png")
     game.say(hermanos, "¡VICTORIA! Lograste escapar del bosque. Presioná R para jugar de nuevo.")
   }
 

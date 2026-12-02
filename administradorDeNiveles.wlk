@@ -53,8 +53,7 @@ object administradorDeNiveles {
       self.añadirObjetos()
 
       if (self.debeAparecerEntradaTienda()) {
-        managerDeEscenario.agregar(entradaTienda)
-        game.say(hermanos, "¡Nivel " + dificultad.toString() + "! Apareció la entrada a la tienda.")
+        game.say(hermanos, "¡Nivel " + dificultad.toString() + "! Encontrá la llave para entrar a la tienda.")
       } else {
         game.say(hermanos, "¡Avanzaste al nivel " + dificultad.toString() + "!")
       }
@@ -72,11 +71,15 @@ object administradorDeNiveles {
   }
 
   method debeAparecerEntradaTienda() {
-    return (dificultad % 3 == 0) and (dificultad < nivelMaximo)
+    return (dificultad % 3 == 0) and (dificultad < 9)
   }
 
   method añadirObjetos() {
-    managerDeEscenario.agregar(puertaSiguienteNivel) 
+    if (self.debeAparecerEntradaTienda()) {
+      managerDeEscenario.agregar(entradaTienda)
+    } else {
+      managerDeEscenario.agregar(puertaSiguienteNivel)
+    }
 
     if (dificultad > 1) {
       managerDeEscenario.agregar(puertaNivelAnterior)

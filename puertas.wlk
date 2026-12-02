@@ -19,9 +19,7 @@ class Puerta inherits Visual {
 
 class PuertaSiguienteNivel inherits Puerta {
   override method interactuar() {
-    if (administradorDeNiveles.debeAparecerEntradaTienda()) {
-      game.say(hermanos, "¡Hay una tienda en este nivel! Entrá por la tienda para continuar.")
-    } else if (not inventario.tieneLlave()) {
+      if (not inventario.tieneLlave()) {
       game.say(hermanos, "¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
     } else {
       game.say(hermanos, "¡Usamos la llave para avanzar al siguiente nivel!")
