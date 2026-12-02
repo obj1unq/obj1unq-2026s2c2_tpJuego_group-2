@@ -7,7 +7,6 @@ import manager.*
 class ArbustoRevisado inherits Visual {
   override method image() = "arbustoRevisado.png"
 }
-
 class Arbusto inherits Visual {
   const property tipoContenido = null 
 

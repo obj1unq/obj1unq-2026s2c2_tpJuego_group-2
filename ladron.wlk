@@ -6,8 +6,7 @@ import arbusto.*
 
 class Ladron inherits Visual {
   const pregunta = preguntasDisponibles.anyOne()
-  var esperandoRespuesta = false
-  var hizoPregunta = false
+  var property estado = listoParaAsaltar
 
   override method image() = "arbusto-ladron.png"
 
@@ -16,38 +15,69 @@ class Ladron inherits Visual {
   }
 
   method asaltarHermanos() {
-    if (not esperandoRespuesta and not hizoPregunta) {
-      if (hermanos.puedeSaltearPregunta()) {
-        hermanos.consumirSalteoPregunta()
-        cartelPregunta.mostrar("respuesta1.png")
-        hizoPregunta = true
-        game.schedule(2500, { cartelPregunta.ocultar() })
-      } else {
-        self.hacerPregunta()
-      }
-    }
+    estado.asaltar(self)
+  }
+
+  method responder(unaRespuesta) {
+    estado.responder(self, unaRespuesta)
+  }
+
+  method saltearPregunta() {
+    hermanos.consumirSalteoPregunta()
+    cartelPregunta.mostrar("respuesta1.png")
+    game.schedule(2500, { cartelPregunta.ocultar() })
   }
 
   method hacerPregunta() {
-    esperandoRespuesta = true
     cartelPregunta.mostrar(pregunta.imagen())
     hermanos.conQuienHablo(self)
     hermanos.bloquear()
   }
 
-  method responder(unaRespuesta) {
-    if (esperandoRespuesta) {
-      if (pregunta.esCorrecta(unaRespuesta)) {
-        cartelPregunta.mostrar("respuesta1.png")//"cartel-correcto.png")
-      } else {
-        cartelPregunta.mostrar("respuesta2.png")//"cartel-incorrecto.png")
-        vidas.perderVida()
-      }
-      game.schedule(2000, { cartelPregunta.ocultar() })
-      esperandoRespuesta = false
-      hizoPregunta = true
-      hermanos.desbloquear()
+  method evaluarRespuesta(unaRespuesta) {
+    if (pregunta.esCorrecta(unaRespuesta)) {
+      cartelPregunta.mostrar("respuesta1.png")
+    } else {
+      cartelPregunta.mostrar("respuesta2.png")
+      vidas.perderVida()
     }
+    game.schedule(2000, { cartelPregunta.ocultar() })
+    hermanos.desbloquear()
+  }
+}
+
+object listoParaAsaltar {
+  method asaltar(ladron) {
+    if (hermanos.puedeSaltearPregunta()) {
+      ladron.saltearPregunta()
+      ladron.estado(asaltoFinalizado)
+    } else {
+      ladron.hacerPregunta()
+      ladron.estado(esperandoRespuesta)
+    }
+  }
+
+  method responder(ladron, unaRespuesta) {
+  }
+}
+
+object esperandoRespuesta {
+  method asaltar(ladron)  {
+
+  }
+
+  method responder(ladron, unaRespuesta) {
+    ladron.evaluarRespuesta(unaRespuesta)
+    ladron.estado(asaltoFinalizado)
+  }
+}
+
+object asaltoFinalizado {
+  method asaltar(ladron) {
+  }
+
+  method responder(ladron, unaRespuesta) {
+   
   }
 }
 
@@ -77,6 +107,7 @@ const preguntasDisponibles = [
 class Pregunta {
   const property imagen
   const property respuestaCorrecta
+
   method solido() = false
 
   method esCorrecta(unaRespuesta) {
