@@ -38,9 +38,9 @@ class Ladron inherits Visual {
   method responder(unaRespuesta) {
     if (esperandoRespuesta) {
       if (pregunta.esCorrecta(unaRespuesta)) {
-        cartelPregunta.mostrar("pregunta 1-700.png")//"cartel-correcto.png")
+        cartelPregunta.mostrar("cartel-correcto.png")//"cartel-correcto.png")
       } else {
-        cartelPregunta.mostrar("pregunta 1-700.png")//"cartel-incorrecto.png")
+        cartelPregunta.mostrar("cartel-incorrecto.png")//"cartel-incorrecto.png")
         vidas.perderVida()
       }
       game.schedule(2000, { cartelPregunta.ocultar() })
@@ -52,7 +52,7 @@ class Ladron inherits Visual {
 }
 
 object cartelPregunta inherits Visual(position = game.at(5, 0)) { 
-  var property image = "pregunta 1-500.png"
+  var property image = "pregunta1.png"
   override method solido() = false
 
   method mostrar(nuevaImagen) {
@@ -69,7 +69,26 @@ object cartelPregunta inherits Visual(position = game.at(5, 0)) {
 }
 
 const preguntasDisponibles = [ 
-  new Pregunta(imagen = "pregunta 1-500.png", respuestaCorrecta = "v")  
+  new Pregunta(imagen = "pregunta1.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta2.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta3.png", respuestaCorrecta = "f"),
+  new Pregunta(imagen = "pregunta4.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta5.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta6.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta7.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta8.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta9.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta10.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta11.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta12.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta13.png", respuestaCorrecta = "f"),
+  new Pregunta(imagen = "pregunta14.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta15.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta16.png", respuestaCorrecta = "v"),
+  new Pregunta(imagen = "pregunta17.png", respuestaCorrecta = "f"),
+  new Pregunta(imagen = "pregunta18.png", respuestaCorrecta = "f"),
+  new Pregunta(imagen = "pregunta19.png", respuestaCorrecta = "f"),
+  new Pregunta(imagen = "pregunta20.png", respuestaCorrecta = "f")  
 ]
 
 class Pregunta {
