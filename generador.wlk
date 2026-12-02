@@ -48,7 +48,7 @@ object generador {
         self.agregarBorde(game.at(ancho, y))
       }
     })
-   }
+   } 
   }
 
   method agregarBorde(posicion) {
