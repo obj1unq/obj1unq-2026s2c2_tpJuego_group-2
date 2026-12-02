@@ -27,25 +27,26 @@ describe "Pruebas de Vidas y Movimiento de Hermanos" {
     assert.equals("vida-7.png", vidas.image())
   }
 
-  test "Perder vida reduce la salud y no baja de 0" {
+  test "Perder vida reduce la salud de a 1 y activa Game Over si llega a 1 o menos" {
     vidas.perderVida()
-    assert.equals("vida-5.png", vidas.image())
+    assert.equals("vida-6.png", vidas.image())
 
-    // Perder más vidas hasta agotar
-    vidas.perderVida()
-    vidas.perderVida()
-    vidas.perderVida()
-    assert.equals("vida-0.png", vidas.image())
+    // Descontamos 5 vidas más hasta llegar a 1
+    5.times({ _ => vidas.perderVida() }) 
+    assert.equals("vida-1.png", vidas.image())
     assert.that(pantallaGameOver.estaActiva())
   }
 
-  test "Ganar vida incrementa la salud sin superar el máximo de 7" {
-    vidas.perderVida() // Queda en 5
-    vidas.ganarVida()  // Pasa a 6
+  test "Ganar vida incrementa la salud y actualiza la imagen visual" {
+    vidas.perderVida() 
+    vidas.perderVida() 
+    assert.equals("vida-5.png", vidas.image())
+
+    vidas.ganarVida()
     assert.equals("vida-6.png", vidas.image())
 
-    // Intentar superar el límite
-    vidas.ganarVida()
+    // Probamos que no supere el tope de 7 vidas
+    vidas.ganarVida() 
     vidas.ganarVida()
     assert.equals("vida-7.png", vidas.image())
   }

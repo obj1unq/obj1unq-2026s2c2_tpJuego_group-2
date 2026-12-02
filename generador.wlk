@@ -10,7 +10,7 @@ import tienda.*
 import direccionesConSolidos.*
 
 object generador {
-  const tiposDeCaramelo = [bonobom, tita]
+  //const tiposDeCaramelo = [bonobom, tita]
   const bordes = #{}
 
   method crearSuperCarameloAleatorio(posicion) {

@@ -128,6 +128,8 @@ object vidas {
   var cantDeVida = 7
   const property position = game.at(0, 9)
 
+  method cantDeVida() = cantDeVida
+
   method image() {
     return "vida-" + cantDeVida.toString() + ".png"
   }
@@ -137,8 +139,8 @@ object vidas {
   }
 
   method perderVida() {
-    cantDeVida = (cantDeVida - 2).max(0)
-    if (cantDeVida == 0) {
+    cantDeVida = (cantDeVida - 1).max(0)
+    if (cantDeVida <= 1) {
       pantallaGameOver.mostrar()
     }
   }
