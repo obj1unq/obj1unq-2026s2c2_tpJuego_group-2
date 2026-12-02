@@ -31,6 +31,7 @@ object generador {
   }
 
   method generarBosqueSolido() {
+   if (bordes.isEmpty()){
     const ancho = game.width() - 1
     const alto = game.height() - 1
 
@@ -47,6 +48,7 @@ object generador {
         self.agregarBorde(game.at(ancho, y))
       }
     })
+   }
   }
 
   method agregarBorde(posicion) {

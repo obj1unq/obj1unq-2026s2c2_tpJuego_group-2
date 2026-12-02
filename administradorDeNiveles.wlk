@@ -18,6 +18,10 @@ object administradorDeNiveles {
     self.cargarNivelActual()
   }
 
+  method irATienda() { 
+    dificultad = 3 self.cargarNivelActual() 
+  }
+
   method resetearTotalCaramelos() { 
     totalCaramelosGenerados = 0
     descuentoCaramelos = (5..15).anyOne()
@@ -60,7 +64,7 @@ object administradorDeNiveles {
     if (dificultad == nivelMaximo) {
       self.cargarNivelFinal()
     } else {
-      game.boardGround(self.fondoSegunNivel())
+      fondoVisual.imagenActual(self.fondoSegunNivel())
       hermanos.position(game.at(1, 5))
       self.añadirObjetos()
 
@@ -73,7 +77,7 @@ object administradorDeNiveles {
   }
 
   method cargarNivelFinal() {
-    game.boardGround("3erfondo.png")
+    fondoVisual.imagenActual("3erfondo.gif")
     hermanos.position(game.at(1, 5))
 
     managerDeEscenario.agregar(puertaNivelAnterior) 

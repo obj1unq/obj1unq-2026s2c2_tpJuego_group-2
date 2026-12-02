@@ -419,7 +419,7 @@ describe "Pruebas de Reinicio de Juego tras Game Over o Victoria" {
   }
 }
 
-describe "Pruebas de Cambio Progresivo de Fondos por Nivel" {
+describe "Pruebas de FondoVisual y Actualización Dinámica de Fondos" {
 
   method initialize() {
     game.clear()
@@ -427,27 +427,39 @@ describe "Pruebas de Cambio Progresivo de Fondos por Nivel" {
     game.height(10)
   }
 
-  test "Los niveles 1 a 3 utilizan el primer fondo" {
+  test "fondoVisual no es sólido y se posiciona en el origen (0, 0)" {
+    assert.notThat(fondoVisual.solido())
+    assert.equals(game.at(0, 0), fondoVisual.position())
+  }
+
+  test "fondoVisual cambia su imagen al cargar los distintos niveles" {
     administradorDeNiveles.dificultad(1)
-    assert.equals("1erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+    administradorDeNiveles.cargarNivelActual()
+    assert.equals("1erfondo.gif", fondoVisual.imagenActual())
 
-    administradorDeNiveles.dificultad(3)
-    assert.equals("1erfondo.gif", administradorDeNiveles.fondoSegunNivel())
-  }
-
-  test "Los niveles 4 a 6 utilizan el segundo fondo" {
     administradorDeNiveles.dificultad(4)
-    assert.equals("2dofondo.gif", administradorDeNiveles.fondoSegunNivel())
+    administradorDeNiveles.cargarNivelActual()
+    assert.equals("2dofondo.gif", fondoVisual.imagenActual())
 
-    administradorDeNiveles.dificultad(6)
-    assert.equals("2dofondo.gif", administradorDeNiveles.fondoSegunNivel())
-  }
-
-  test "Los niveles 7 a 10 utilizan el tercer fondo" {
     administradorDeNiveles.dificultad(7)
-    assert.equals("3erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+    administradorDeNiveles.cargarNivelActual()
+    assert.equals("3erfondo.gif", fondoVisual.imagenActual())
 
     administradorDeNiveles.dificultad(10)
-    assert.equals("3erfondo.gif", administradorDeNiveles.fondoSegunNivel())
+    administradorDeNiveles.cargarNivelActual()
+    assert.equals("3erfondo.gif", fondoVisual.imagenActual())
+  }
+
+  test "fondoVisual cambia su imagen al entrar a la tienda" {
+    tienda.entrar()
+    assert.equals("tienda.png", fondoVisual.imagenActual())
+  }
+
+  test "fondoVisual cambia la imagen al mostrar las pantallas de Game Over y Victoria" {
+    pantallaGameOver.mostrar()
+    assert.equals("gameover.png", fondoVisual.imagenActual())
+
+    pantallaVictoria.mostrar()
+    assert.equals("youwin.png", fondoVisual.imagenActual())
   }
 }

@@ -3,6 +3,11 @@ import manager.*
 import generador.*
 import hermanos.*
 
+object fondoVisual inherits Visual(position = game.at(0, 0)) { 
+  var property imagenActual = game.boardGround("1erfondo.gif") 
+  override method image() = imagenActual 
+  override method solido() = false 
+}
 object botonStart inherits Visual(position = game.at(1, 1)) {
   override method image() = "botonStart.png"
   override method solido() = false
@@ -18,7 +23,8 @@ object pantallaInicio {
     game.cellSize(100)
     game.height(10)
     game.width(20)
-    game.boardGround("3erfondo.gif")
+
+    fondoVisual.imagenActual("3erfondo.gif")
 
     if (not game.hasVisual(botonStart)) {
       game.addVisual(botonStart)
@@ -41,7 +47,7 @@ object pantallaGameOver {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("gameover.png")
+    fondoVisual.imagenActual("gameover.png")
     game.say(hermanos, "¡Game Over! Te quedaste sin vidas. Presioná R para reiniciar.")
   }
 
@@ -58,7 +64,7 @@ object pantallaVictoria {
   method mostrar() {
     activa = true
     generador.limpiarNivelAnterior()
-    game.boardGround("youwin.png")
+    fondoVisual.imagenActual("youwin.png")
     game.say(hermanos, "¡VICTORIA! Lograste escapar del bosque. Presioná R para jugar de nuevo.")
   }
 

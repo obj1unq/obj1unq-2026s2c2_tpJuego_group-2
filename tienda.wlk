@@ -5,6 +5,7 @@ import caramelos.*
 import generador.*
 import puertas.*
 import administradorDeNiveles.*
+import pantallas.*
 
 class Boton inherits Visual {
   override method solido() = false
@@ -123,7 +124,9 @@ object tienda {
     if (game.hasVisual(puertaNivelAnterior)) {
       game.removeVisual(puertaNivelAnterior)
     }
-    game.boardGround("tienda.png")
+    
+    fondoVisual.imagenActual("tienda.png")
+
     hermanos.position(game.at(2, 5))
     if (not game.hasVisual(vendedor)) {
       game.addVisual(vendedor)

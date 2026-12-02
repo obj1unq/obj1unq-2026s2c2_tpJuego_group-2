@@ -45,24 +45,27 @@ object config {
   method configurarEscenario() {
     game.boardGround(administradorDeNiveles.fondoSegunNivel())
     cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
-    musicaFondo.play()
+    if (not musicaFondo.played()) { musicaFondo.play() }
   }
 
   method cargarEscenarioInicial() {
     generador.generarBosqueSolido()
 
-    game.addVisual(vidas)
-    game.addVisual(contadorDeCaramelos)
-    game.addVisual(inventario)
+    if (not game.hasVisual(fondoVisual)) { game.addVisual(fondoVisual) }
+    if (not game.hasVisual(vidas)) { game.addVisual(vidas) } 
+    if (not game.hasVisual(contadorDeCaramelos)) { game.addVisual(contadorDeCaramelos) } 
+    if (not game.hasVisual(inventario)) { game.addVisual(inventario) }
+
     administradorDeNiveles.cargarNivelActual()
 
     cartelPregunta.position(game.at(((game.width() - 1) / 2).truncate(0), 0))
 
-    game.onCollideDo(
-      hermanos,
-      { algoColisionado => algoColisionado.interactuar() }
-    )
-    game.addVisual(hermanos)
+    if (not game.hasVisual(hermanos)){
+        game.onCollideDo(hermanos,
+        { algoColisionado => algoColisionado.interactuar() }
+        )
+        game.addVisual(hermanos)
+    }
   }
 
   method teclas() {
@@ -83,7 +86,8 @@ object config {
       [keyboard.y(), { vendedor.aceptarIntercambio() }],
       [keyboard.n(), { vendedor.rechazarIntercambio() }],
       [keyboard.u(), { hermanos.usarPrimerSuperCaramelo() }],
-      [keyboard.k(), { administradorDeNiveles.irAlNivelFinal() }]
+      [keyboard.k(), { administradorDeNiveles.irAlNivelFinal() }],
+      [keyboard.t(), { administradorDeNiveles.irATienda() }]
     ]
 
     atajos.forEach({ par =>
