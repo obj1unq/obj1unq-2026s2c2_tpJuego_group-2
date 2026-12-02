@@ -31,24 +31,24 @@ object generador {
   }
 
   method generarBosqueSolido() {
-   if (bordes.isEmpty()){
-    const ancho = game.width() - 1
-    const alto = game.height() - 1
+    if (bordes.isEmpty()) {
+      const ancho = game.width() - 1
+      const alto = game.height() - 1
 
-    (0..ancho).forEach({ x =>
-      self.agregarBorde(game.at(x, 0))
-      self.agregarBorde(game.at(x, alto))
-    })
+      (0..ancho).forEach({ x =>
+        self.agregarBorde(game.at(x, 0))
+        self.agregarBorde(game.at(x, alto))
+      })
 
-    (1..alto - 1).forEach({ y =>
-      if (administradorDeNiveles.dificultad() == 1 or (y != puertaNivelAnterior.position().y())) {
-        self.agregarBorde(game.at(0, y))
-      }
-      if (y != puertaSiguienteNivel.position().y()) {
-        self.agregarBorde(game.at(ancho, y))
-      }
-    })
-   } 
+      (1..alto - 1).forEach({ y =>
+        if (administradorDeNiveles.dificultad() == 1 or (y != puertaNivelAnterior.position().y())) {
+          self.agregarBorde(game.at(0, y))
+        }
+        if (y != puertaSiguienteNivel.position().y()) {
+          self.agregarBorde(game.at(ancho, y))
+        }
+      })
+    }
   }
 
   method agregarBorde(posicion) {
@@ -69,14 +69,13 @@ object generador {
       hermanos.position(),
       contadorDeCaramelos.position(),
       vidas.position()
-    ] 
-    const elementosEspeciales = 
-    [puertaSiguienteNivel, puertaNivelAnterior, entradaTienda]
-    .filter({ obj => game.hasVisual(obj) })
+    ]
+    const elementosEspeciales = [puertaSiguienteNivel, puertaNivelAnterior, entradaTienda]
+      .filter({ obj => game.hasVisual(obj) })
 
     const areasBloqueadas = elementosEspeciales
-    .flatMap({ obj => obj.posicionesProhibidas() })
-    
+      .flatMap({ obj => obj.posicionesProhibidas() })
+
     return base + areasBloqueadas
   }
 
@@ -107,13 +106,13 @@ object generador {
 
     administradorDeNiveles.registrarCaramelosGenerados(cantCaramelos)
 
-    const contenidos = ["llave"]
+    const contenidos = [contenidoLlave]
 
-    cantCaramelos.times({ _ => contenidos.add("caramelo") })
-    cantLadrones.times({ _ => contenidos.add("ladron") })
+    cantCaramelos.times({ _ => contenidos.add(contenidoCaramelo) })
+    cantLadrones.times({ _ => contenidos.add(contenidoLadron) })
 
     const cantVacios = (cantidadArbustos - contenidos.size()).max(0)
-    cantVacios.times({ _ => contenidos.add(null) })
+    cantVacios.times({ _ => contenidos.add(contenidoVacio) })
 
     return contenidos.randomized()
   }
