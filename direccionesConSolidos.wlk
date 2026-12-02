@@ -1,44 +1,46 @@
 import wollok.game.*
-import juego.*
-import ladronYArbusto.*
-import caramelos.*
-import hermanos.*
 import manager.*
 
 class Direccion {
- method siguiente(position) {
-   const candidata = self._siguiente(position)
-   self.validarSiguiente(candidata)
-   return candidata
- }
- method _siguiente(position)
+  method siguiente(position) {
+    const candidata = self._siguiente(position)
+    self.validarSiguiente(candidata)
+    return candidata
+  }
 
+  method _siguiente(position)
 
- method validarSiguiente(position) {
-   if (not self.puedeIr(position)) {
-     self.error("No se puede ir a ahí")
-   }
- }
- method puedeIr(position) {
-   return self.dentroDelTablero(position) and self.libreDeSolidos(position)
- }
- method dentroDelTablero(position) {
-   return position.x().between(0, game.width()-1) and position.y().between(0, game.height() -1 )
- }
- method libreDeSolidos(position) {
-   return not game.getObjectsIn(position).any({visual => visual.solido()})
- }
+  method validarSiguiente(position) {
+    if (not self.puedeIr(position)) {
+      self.error("No se puede ir a ahí")
+    }
+  }
+
+  method puedeIr(position) {
+    return self.dentroDelTablero(position) and self.libreDeSolidos(position)
+  }
+
+  method dentroDelTablero(position) {
+    return position.x().between(0, game.width() - 1) and position.y().between(0, game.height() - 1)
+  }
+
+  method libreDeSolidos(position) {
+    return not game.getObjectsIn(position).any({ visual => visual.solido() })
+  }
 }
 
 object arriba inherits Direccion { 
   override method _siguiente(position) = position.up(1) 
 }
+
 object abajo inherits Direccion {
   override method _siguiente(position) = position.down(1) 
 } 
+
 object derecha inherits Direccion {
   override method _siguiente(position) = position.right(1)
 } 
+
 object izquierda inherits Direccion {
   override method _siguiente(position) = position.left(1)
 }

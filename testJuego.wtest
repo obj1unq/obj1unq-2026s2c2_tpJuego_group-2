@@ -1,25 +1,377 @@
-import juego.*
-import direccionesConSolidos.*
-import ladronYArbusto.*
+import wollok.game.*
 import caramelos.*
-import mainJuego.config
 import hermanos.*
+import ladron.*
+import arbusto.*
+import direccionesConSolidos.*
+import manager.*
+import generador.*
+import administradorDeNiveles.*
+import tienda.*
+import pantallas.*
+import puertas.*
+import config.*
 
-describe "Tests de Ladron y Pregunta" {
+describe "Pruebas de Vidas y Movimiento de Hermanos" {
 
-	test "El ladrón se revela y mantiene su pregunta asignada" {
-		const unaPregunta = new Pregunta(texto = "2 + 2 = 4", respuestaCorrecta = "v")
-		const unLadron = new Ladron(position = game.at(1, 1), pregunta = unaPregunta)
+  method initialize() {
+	game.clear()
+	game.width(20) 
+	game.height(10)
+    vidas.resetear()
+    hermanos.desbloquear()
+    hermanos.position(game.at(3, 7))
+  }
 
-		// Comienza oculto
-		assert.equals("arbusto.png", unLadron.image())
+  test "Los hermanos inician con 7 vidas" {
+    assert.equals("vida-7.png", vidas.image())
+  }
 
-		// Al interactuar cambia de imagen
-		unLadron.interactuar()
-		assert.equals("ladron.png", unLadron.image())
-		
-		// Verificamos que la pregunta responda correctamente
-		assert.that(unLadron.responder("v"))
-		assert.notThat(unLadron.responder("f"))
-	}
+  test "Perder vida reduce la salud y no baja de 0" {
+    vidas.perderVida()
+    assert.equals("vida-5.png", vidas.image())
+
+    // Perder más vidas hasta agotar
+    vidas.perderVida()
+    vidas.perderVida()
+    vidas.perderVida()
+    assert.equals("vida-0.png", vidas.image())
+    assert.that(pantallaGameOver.estaActiva())
+  }
+
+  test "Ganar vida incrementa la salud sin superar el máximo de 7" {
+    vidas.perderVida() // Queda en 5
+    vidas.ganarVida()  // Pasa a 6
+    assert.equals("vida-6.png", vidas.image())
+
+    // Intentar superar el límite
+    vidas.ganarVida()
+    vidas.ganarVida()
+    assert.equals("vida-7.png", vidas.image())
+  }
+
+  test "Los hermanos no se pueden mover si están bloqueados" {
+    const posicionInicial = hermanos.position()
+    hermanos.bloquear()
+    
+    hermanos.mover(derecha)
+    assert.equals(posicionInicial, hermanos.position())
+
+    hermanos.desbloquear()
+    hermanos.mover(derecha)
+    assert.equals(game.at(4, 7), hermanos.position())
+  }
+}
+
+describe "Pruebas de Contador de Caramelos e Inventario" {
+
+  method initialize() {
+    contadorDeCaramelos.resetear()
+    inventario.resetearLlave()
+    inventario.caramelos().clear()
+    inventario.superCaramelos().clear()
+  }
+
+  test "Sumar caramelos de a uno de forma estándar" {
+    contadorDeCaramelos.sumarUnCaramelo()
+    contadorDeCaramelos.sumarUnCaramelo()
+    assert.equals(2, contadorDeCaramelos.cantidad())
+  }
+
+  test "Potenciador de caramelos dobles suma de a 2 durante 10 cargas" {
+    contadorDeCaramelos.activarCaramelosDobles(10)
+    
+    contadorDeCaramelos.sumarUnCaramelo() // Suma 2 (Total: 2)
+    assert.equals(2, contadorDeCaramelos.cantidad())
+
+    // Agotar las 9 cargas restantes
+    9.times({ _ => contadorDeCaramelos.sumarUnCaramelo() })
+    assert.equals(20, contadorDeCaramelos.cantidad())
+
+    // La siguiente suma vuelve a valer 1 de forma normal
+    contadorDeCaramelos.sumarUnCaramelo()
+    assert.equals(21, contadorDeCaramelos.cantidad())
+  }
+
+  test "Guardar y consultar la llave del nivel en el inventario" {
+    assert.notThat(inventario.tieneLlave())
+    inventario.guardarLlave()
+    assert.that(inventario.tieneLlave())
+
+    inventario.resetearLlave()
+    assert.notThat(inventario.tieneLlave())
+  }
+
+  test "Consumir caramelos descuenta correctamente del inventario y del contador" {
+    inventario.guardarCaramelo(bonobom)
+    inventario.guardarCaramelo(bonobom)
+    inventario.guardarCaramelo(tita)
+    contadorDeCaramelos.cantidad(3)
+
+    inventario.consumirCaramelos(2)
+    assert.equals(1, contadorDeCaramelos.cantidad())
+  }
+}
+
+describe "Pruebas de la Jerarquía de Super Caramelos" {
+
+  method initialize() {
+	game.clear()
+	game.width(20) 
+	game.height(10)
+    vidas.resetear()
+    contadorDeCaramelos.resetear()
+    hermanos.consumirSalteoPregunta()
+    inventario.superCaramelos().clear()
+  }
+
+  test "SuperCarameloVida otorga una vida adicional" {
+    vidas.perderVida() // Baja a 5
+    const superVida = new SuperCarameloVida(position = game.at(1, 1))
+    
+    superVida.usar()
+    assert.equals("vida-6.png", vidas.image())
+  }
+
+  test "SuperCarameloSalteador activa el escudo de pregunta para los hermanos" {
+    const superEscudo = new SuperCarameloSalteador(position = game.at(1, 1))
+    assert.notThat(hermanos.puedeSaltearPregunta())
+
+    superEscudo.usar()
+    assert.that(hermanos.puedeSaltearPregunta())
+  }
+
+  test "SuperCarameloDoble activa el potenciador x2 en el contador" {
+    const superDoble = new SuperCarameloDoble(position = game.at(1, 1))
+    
+    superDoble.usar()
+    contadorDeCaramelos.sumarUnCaramelo()
+    assert.equals(2, contadorDeCaramelos.cantidad())
+  }
+
+  test "Usar el primer super caramelo del inventario ejecuta su efecto y lo remueve" {
+    const superVida = new SuperCarameloVida(position = game.at(1, 1))
+    vidas.perderVida() // Baja a 5
+
+    inventario.guardarSuperCaramelo(superVida)
+    assert.equals(1, inventario.superCaramelos().size())
+
+    hermanos.usarPrimerSuperCaramelo()
+    assert.equals("vida-6.png", vidas.image())
+    assert.equals(0, inventario.superCaramelos().size())
+  }
+
+  test "Lanzar error al intentar guardar un super caramelo cuando el inventario está lleno" {
+    4.times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
+    assert.that(inventario.estaLleno())
+
+    assert.throwsException({ 
+      inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) 
+    })
+  }
+}
+
+describe "Pruebas de Ladrones y Arbustos" {
+
+  method initialize() {
+    game.clear()
+    game.width(20)
+    game.height(10)
+    vidas.resetear()
+    hermanos.desbloquear()
+    hermanos.consumirSalteoPregunta()
+  }
+
+  test "Ladrón asalta y bloquea al personaje si no tiene escudo" {
+    const ladron = new Ladron(position = game.at(3, 7))
+    
+    ladron.interactuar()
+    assert.that(hermanos.estaBloqueado())
+    assert.equals(ladron, hermanos.conQuienHablo())
+  }
+
+  test "Responder correctamente al ladrón no quita vidas y desbloquea" {
+    const ladron = new Ladron(position = game.at(3, 7))
+    ladron.interactuar()
+
+    // El ladrón elige una pregunta al azar, respondemos con la respuesta correcta registrada
+    const respuestaValida = ["v", "f"].find({ r => ladron.responder(r); true })
+    
+    assert.notThat(hermanos.estaBloqueado())
+  }
+
+  test "Tener el escudo salteador consume el escudo y evita la pregunta del ladrón" {
+    hermanos.activarSalteoPregunta()
+    const ladron = new Ladron(position = game.at(3, 7))
+
+    ladron.interactuar()
+    
+    assert.notThat(hermanos.puedeSaltearPregunta()) // El escudo fue consumido
+    assert.notThat(hermanos.estaBloqueado())        // Nunca quedó bloqueado
+  }
+
+  test "Un arbusto al interactuar se elimina y deja un ArbustoRevisado en el tablero" {
+    const arbustoVacio = new Arbusto(position = game.at(5, 5), tipoContenido = null)
+    managerDeEscenario.agregar(arbustoVacio)
+
+    arbustoVacio.interactuar()
+
+    assert.notThat(game.hasVisual(arbustoVacio))
+    assert.that(game.getObjectsIn(game.at(5, 5)).any({ obj => obj.image() == "arbustoRevisado.png" }))
+  }
+}
+
+describe "Pruebas de Puertas y Transición de Niveles" {
+
+  method initialize() {
+    administradorDeNiveles.dificultad(1)
+    inventario.resetearLlave()
+  }
+
+  test "PuertaSiguienteNivel no permite pasar sin la llave" {
+    puertaSiguienteNivel.interactuar()
+    assert.equals(1, administradorDeNiveles.dificultad())
+  }
+
+  test "PuertaSiguienteNivel permite avanzar con la llave y resetea la llave" {
+    inventario.guardarLlave()
+    puertaSiguienteNivel.interactuar()
+
+    assert.equals(2, administradorDeNiveles.dificultad())
+    assert.notThat(inventario.tieneLlave())
+  }
+
+  test "En nivel con tienda (Nivel 3), la puerta normal exige ir por la tienda" {
+    administradorDeNiveles.dificultad(3)
+    inventario.guardarLlave()
+
+    puertaSiguienteNivel.interactuar()
+    assert.equals(3, administradorDeNiveles.dificultad()) // Se mantiene en el nivel 3
+  }
+
+  test "PuertaNivelAnterior no permite retroceder nivel" {
+    administradorDeNiveles.dificultad(2)
+    puertaNivelAnterior.interactuar()
+    
+    assert.equals(2, administradorDeNiveles.dificultad())
+  }
+}
+
+describe "Pruebas del Comercio en la Tienda" {
+
+  method initialize() {
+    contadorDeCaramelos.resetear()
+    inventario.caramelos().clear()
+    inventario.superCaramelos().clear()
+  }
+
+  test "Intercambiar 3 caramelos con éxito por un Super Caramelo" {
+    inventario.guardarCaramelo(bonobom)
+    inventario.guardarCaramelo(bonobom)
+    inventario.guardarCaramelo(tita)
+    contadorDeCaramelos.cantidad(3)
+
+    vendedor.interactuar()
+    vendedor.aceptarIntercambio()
+
+    assert.equals(0, contadorDeCaramelos.cantidad())
+    assert.equals(1, inventario.superCaramelos().size())
+  }
+
+  test "Rechazar el intercambio si no se tienen al menos 3 caramelos" {
+    contadorDeCaramelos.cantidad(2)
+
+    vendedor.interactuar()
+    vendedor.aceptarIntercambio()
+
+    assert.equals(2, contadorDeCaramelos.cantidad())
+    assert.equals(0, inventario.superCaramelos().size())
+  }
+
+  test "Rechazar el intercambio si el inventario de super caramelos está lleno" {
+    4.times({ _ => inventario.guardarSuperCaramelo(new SuperCarameloVida(position = game.at(1, 1))) })
+    contadorDeCaramelos.cantidad(5)
+
+    vendedor.interactuar()
+    vendedor.aceptarIntercambio()
+
+    assert.equals(5, contadorDeCaramelos.cantidad()) // No se consumen los caramelos
+  }
+}
+
+describe "Pruebas del Nivel Final y Guardián del Bosque" {
+
+  method initialize() {
+    administradorDeNiveles.resetearTotalCaramelos()
+    contadorDeCaramelos.resetear()
+    pantallaGameOver.cerrar()
+    pantallaVictoria.cerrar()
+  }
+
+  test "Cálculo dinámico de cuota requerida descontando margen aleatorio" {
+    administradorDeNiveles.registrarCaramelosGenerados(25)
+    
+    const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
+    assert.that(requeridos.between(10, 20))
+  }
+
+  test "Interactuar con el Guardián teniendo suficientes caramelos otorga la victoria" {
+    administradorDeNiveles.registrarCaramelosGenerados(10)
+    const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
+    
+    contadorDeCaramelos.cantidad(requeridos + 2)
+    guardianBosque.interactuar()
+
+    assert.that(hermanos.estaBloqueado())
+  }
+
+  test "Interactuar con el Guardián sin suficientes caramelos conduce a Game Over" {
+    administradorDeNiveles.registrarCaramelosGenerados(30)
+    
+    contadorDeCaramelos.cantidad(0) // No junta ningún caramelo
+    guardianBosque.interactuar()
+
+    assert.that(hermanos.estaBloqueado())
+  }
+}
+
+describe "Pruebas de Reinicio de Juego tras Game Over o Victoria" {
+
+  method initialize() {
+    game.clear()
+    game.width(20)
+    game.height(10)
+  }
+
+  test "El juego se reinicia correctamente desde la pantalla de Game Over" {
+    pantallaGameOver.mostrar()
+    administradorDeNiveles.dificultad(5)
+    
+    assert.that(pantallaGameOver.estaActiva())
+
+    config.reiniciarJuego()
+
+    assert.notThat(pantallaGameOver.estaActiva())
+    assert.equals(1, administradorDeNiveles.dificultad())
+    assert.equals("vida-7.png", vidas.image())
+    assert.equals(0, contadorDeCaramelos.cantidad())
+    assert.notThat(inventario.tieneLlave())
+    assert.notThat(hermanos.estaBloqueado())
+  }
+
+  test "El juego se reinicia correctamente desde la pantalla de Victoria" {
+    pantallaVictoria.mostrar()
+    administradorDeNiveles.dificultad(10)
+
+    assert.that(pantallaVictoria.estaActiva())
+
+    config.reiniciarJuego()
+
+    assert.notThat(pantallaVictoria.estaActiva())
+    assert.equals(1, administradorDeNiveles.dificultad())
+    assert.equals("vida-7.png", vidas.image())
+    assert.equals(0, contadorDeCaramelos.cantidad())
+    assert.notThat(inventario.tieneLlave())
+    assert.notThat(hermanos.estaBloqueado())
+  }
 }

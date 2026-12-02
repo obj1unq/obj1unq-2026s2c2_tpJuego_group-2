@@ -1,18 +1,10 @@
 import wollok.game.*
-import direccionesConSolidos.*
-import juego.*
-import ladronYArbusto.*
 import hermanos.*
 import manager.*
 
-class Visual {
-  const property position
-
-  method image()
-  method solido() = false
-  method interactuar() {}
-  
-}
+object ferreroRocher {}
+object bonobom {}
+object tita {}
 
 class Caramelo inherits Visual {
   const property tipoDeCaramelo
@@ -21,7 +13,7 @@ class Caramelo inherits Visual {
   override method image() = "caramelo-" + tipoDeCaramelo.toString() + ".png"
   
   override method interactuar() {
-    if (not recolectado){ 
+    if (not recolectado) { 
       recolectado = true 
       inventario.guardarCaramelo(tipoDeCaramelo) 
       contadorDeCaramelos.sumarUnCaramelo() 
@@ -29,9 +21,6 @@ class Caramelo inherits Visual {
     }
   }
 }
-object ferreroRocher {}
-object bonobom {}
-object tita {}
 
 object contadorDeCaramelos {
   var property cantidad = 0
@@ -50,9 +39,9 @@ object contadorDeCaramelos {
     if (caramelosDoblesRestantes > 0) { 
       cantidad += 2 
       caramelosDoblesRestantes -= 1 
-      } else { 
-        cantidad += 1 
-        }
+    } else { 
+      cantidad += 1 
+    }
   }
 
   method restarCaramelo() {
@@ -68,9 +57,8 @@ object contadorDeCaramelos {
     caramelosDoblesRestantes = 0 
   }
 
-  method interactuar(){}
+  method interactuar() {}
 }
-
 
 class SuperCaramelo inherits Visual {
   var recolectado = false
@@ -113,7 +101,6 @@ class SuperCarameloDoble inherits SuperCaramelo {
   }
 }
 
-
 class EntradaCaramelo {
   const property tipo
   var property cantidad = 1
@@ -131,7 +118,9 @@ class EntradaCaramelo {
 
 class Llave inherits Visual { 
   var recolectada = false
+
   override method image() = "llave.jpg" 
+  
   override method interactuar() { 
     if (not recolectada) { 
       recolectada = true 
