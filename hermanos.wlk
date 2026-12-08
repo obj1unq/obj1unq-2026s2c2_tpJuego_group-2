@@ -61,7 +61,6 @@ object inventario {
   const property position = game.at(0, 0)
   var tieneLlave = false
 
- method solido() = false
   method interactuar() {}
 
   method image() {
