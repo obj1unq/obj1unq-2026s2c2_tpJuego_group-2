@@ -97,19 +97,40 @@ object administradorDeNiveles {
   }
 }
 
-object guardianBosque inherits Visual(position = game.at(10, 5)) {
-  override method image() = "guardian.png"
 
-  override method interactuar() {
-    hermanos.bloquear()
-    const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
-    cartelAnuncio.mostrarPorTiempo("respuesta16.png", 3000)
-    if (contadorDeCaramelos.cantidad() >= requeridos) {
-      cartelAnuncio.mostrarPorTiempo("respuesta13.png", 3000)
-      game.schedule(2500, { pantallaVictoria.mostrar() })
-    } else {
-      cartelAnuncio.mostrarPorTiempo("respuesta14.png", 3000)
-      game.schedule(2500, { pantallaGameOver.mostrar() })
-    }
-  }
+
+object guardianBosque inherits Visual(position = game.at(10, 5)) {
+	const tiempoCartel = 3000
+	const demoraPantalla = 2500
+
+	override method image() = "guardian.png"
+
+	override method interactuar() {
+		hermanos.bloquear()
+		cartelAnuncio.mostrarPorTiempo("respuesta16.png", tiempoCartel)
+		self.evaluarResultado()
+	}
+
+	method evaluarResultado() {
+		if (self.ganoElJuego()) {
+			self.resolverVictoria()
+		} else {
+			self.resolverDerrota()
+		}
+	}
+
+	method ganoElJuego() {
+		const requeridos = administradorDeNiveles.caramelosRequeridosParaGanar()
+		return contadorDeCaramelos.cantidad() >= requeridos
+	}
+
+	method resolverVictoria() {
+		cartelAnuncio.mostrarPorTiempo("respuesta13.png", tiempoCartel)
+		game.schedule(demoraPantalla, { pantallaVictoria.mostrar() })
+	}
+
+	method resolverDerrota() {
+		cartelAnuncio.mostrarPorTiempo("respuesta14.png", tiempoCartel)
+		game.schedule(demoraPantalla, { pantallaGameOver.mostrar() })
+	}
 }
