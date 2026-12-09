@@ -31,25 +31,41 @@ object generador {
   }
 
   method generarBosqueSolido() {
-    if (bordes.isEmpty()) {
-      const ancho = game.width() - 1
-      const alto = game.height() - 1
+		if (bordes.isEmpty()) {
+			self.generarBordesHorizontales()
+			self.generarBordesLaterales()
+		}
+	}
 
-      (0..ancho).forEach({ x =>
-        self.agregarBorde(game.at(x, 0))
-        self.agregarBorde(game.at(x, alto))
-      })
+  method generarBordesHorizontales() {
+		const ancho = game.width() - 1
+		const alto = game.height() - 1
+		(0..ancho).forEach({ columnaX =>
+			self.agregarBorde(game.at(columnaX, 0))
+			self.agregarBorde(game.at(columnaX, alto))
+		})
+	}
 
-      (1..alto - 1).forEach({ y =>
-        if (administradorDeNiveles.dificultad() == 1 or (y != puertaNivelAnterior.position().y())) {
-          self.agregarBorde(game.at(0, y))
-        }
-        if (y != puertaSiguienteNivel.position().y()) {
-          self.agregarBorde(game.at(ancho, y))
-        }
-      })
-    }
-  }
+	method generarBordesLaterales() {
+		const ancho = game.width() - 1
+		const alto = game.height() - 1
+		(1..alto - 1).forEach({ filaY =>
+			if (self.correspondeBordeIzquierdo(filaY)) {
+				self.agregarBorde(game.at(0, filaY))
+			}
+			if (self.correspondeBordeDerecho(filaY)) {
+				self.agregarBorde(game.at(ancho, filaY))
+			}
+		})
+	}
+
+	method correspondeBordeIzquierdo(filaY) {
+		return administradorDeNiveles.dificultad() == 1 or not( filaY == puertaNivelAnterior.position().y())
+	}
+
+	method correspondeBordeDerecho(filaY) {
+		return not ( filaY == puertaSiguienteNivel.position().y())
+	}
 
   method agregarBorde(posicion) {
     const borde = new BosqueSolido(tipoDeSolido = (1..4).anyOne(), position = posicion)
