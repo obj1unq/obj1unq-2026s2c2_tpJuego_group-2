@@ -174,11 +174,14 @@ object inventario {
   method haySuperCaramelos() = not superCaramelos.isEmpty()
 
   method actualizarPosiciones() {
-    superCaramelos.forEach({ unSuper => self.ubicarEnSlot(unSuper) })
+    superCaramelos.fold(0, { indice, unSuper =>
+      self.ubicarEnSlot(unSuper, indice)
+      indice + 1
+    })
   }
 
-  method ubicarEnSlot(unSuper) {
-    unSuper.position(self.posicionSlot(superCaramelos.indexOf(unSuper)))
+  method ubicarEnSlot(unSuper, indice) {
+    unSuper.position(self.posicionSlot(indice))
   }
 
   method posicionSlot(indice) =
