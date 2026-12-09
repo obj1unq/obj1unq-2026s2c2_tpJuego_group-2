@@ -7,18 +7,15 @@ import puertas.*
 import administradorDeNiveles.*
 import pantallas.*
 
-class Boton inherits Visual {
-  override method solido() = false
-}
 
-object botonAceptar inherits Boton(position = game.at(6, 6)) {
+object botonAceptar inherits Visual(position = game.at(6, 6)) {
   override method image() = "botonAceptar.png"
   override method interactuar() {
     vendedor.aceptarIntercambio()
   }
 }
 
-object botonRechazar inherits Boton(position = game.at(8, 6)) {
+object botonRechazar inherits Visual(position = game.at(8, 6)) {
   override method image() = "botonRechazar.png"
   override method interactuar() {
     vendedor.rechazarIntercambio()
@@ -45,7 +42,6 @@ object entradaTienda inherits PuertaSiguienteNivel(position = game.at(16, 6)) {
 
 object salidaTienda inherits Visual(position = game.at(1, 1)) {
   override method image() = "entradaSalidaTienda.png"
-  override method solido() = false
 
   override method interactuar() {
     tienda.salir()
@@ -54,7 +50,6 @@ object salidaTienda inherits Visual(position = game.at(1, 1)) {
 
 object exhibidorSuperCaramelo inherits Visual(position = game.at(7, 5)) {
   override method image() = "super-ferreroRocher.png"
-  override method solido() = false
 
   override method interactuar() {
     vendedor.interactuar()

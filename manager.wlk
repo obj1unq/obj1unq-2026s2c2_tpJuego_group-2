@@ -38,8 +38,6 @@ class Visual {
 object cartelAnuncio inherits Visual(position = game.at(5, 0)) {
   var property image = "pregunta1.png" 
   
-  override method solido() = false
-  
   method mostrar(nuevaImagen) { 
     image = nuevaImagen 
     if (not game.hasVisual(self)) { 

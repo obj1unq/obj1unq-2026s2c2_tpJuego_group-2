@@ -255,6 +255,7 @@ object conLlave {
 
   method validarQueTieneLlave() {}
 }
+
 object vidas {
   var cantDeVida = 7
   const property position = game.at(0, 9)
@@ -280,4 +281,3 @@ object vidas {
     cantDeVida = 7
   }
 }
-

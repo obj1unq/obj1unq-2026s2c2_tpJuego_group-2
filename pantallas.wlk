@@ -6,12 +6,10 @@ import hermanos.*
 object fondoVisual inherits Visual(position = game.at(0, 0)) {
   var property imagenActual = "1erfondo.gif"
   override method image() = imagenActual
-  override method solido() = false
 }
 
 object botonStart inherits Visual(position = game.at(1, 1)) {
   override method image() = "botonStart.png"
-  override method solido() = false
 }
 
 class Pantalla {
