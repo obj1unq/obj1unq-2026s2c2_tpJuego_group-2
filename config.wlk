@@ -59,18 +59,38 @@ object config {
         game.addVisual(hermanos)
     }
   }
-
-  method teclas() {
+  method cargarInicio () {
     keyboard.enter().onPressDo({ 
         if (pantallaInicio.estaActiva()) { 
             self.iniciarJuego() 
             } else { cartelAnuncio.ocultar() }
     })
+  }
+  method reiniciarTecla (){
     keyboard.r().onPressDo({ 
       if (pantallaGameOver.estaActiva() or pantallaVictoria.estaActiva()) {
         self.reiniciarJuego() 
       }
     })
+  }
+
+  method atajoPantalla(atajos) {
+     atajos.forEach({ par =>
+      par.get(0).onPressDo({
+        if (not pantallaInicio.estaActiva() and 
+            not pantallaGameOver.estaActiva() and
+            not pantallaVictoria.estaActiva()) {
+          par.get(1).apply()
+        }
+      })
+    })
+  }
+  method teclas() {
+   
+    self.cargarInicio ()
+    self.reiniciarTecla ()
+
+
 
     const atajos = [
       [keyboard.w(), { hermanos.mover(arriba) }],
@@ -85,15 +105,8 @@ object config {
       [keyboard.k(), { administradorDeNiveles.irAlNivelFinal() }],
       [keyboard.t(), { administradorDeNiveles.irATienda() }]
     ]
-
-    atajos.forEach({ par =>
-      par.get(0).onPressDo({
-        if (not pantallaInicio.estaActiva() and 
-            not pantallaGameOver.estaActiva() and
-            not pantallaVictoria.estaActiva()) {
-          par.get(1).apply()
-        }
-      })
-    })
+    
+    self.atajoPantalla(atajos)
+    
   }
 }
