@@ -56,111 +56,205 @@ object inventario {
   var property superCaramelos = []
   var property caramelos = #{}
   const property maximo = 3
- 
   const property dueñoDelInventario = hermanos
   const property position = game.at(0, 0)
-  var tieneLlave = false
+  var estadoLlave = sinLlave
 
- method solido() = false
+  method solido() = false
   method interactuar() {}
 
-  method image() {
-    return "inventario" + superCaramelos.size().toString() + ".png"
+  method image() = "inventario" + superCaramelos.size().toString() + ".png"
+
+  method guardar(unItem) {
+    unItem.guardateEn(self)
   }
 
   method guardarCaramelo(unTipo) {
-    const existente = caramelos.findOrDefault({ entrada => entrada.tipo() == unTipo }, null)
-    if (existente != null) {
-      existente.sumar(1)
-    } else {
-      caramelos.add(new EntradaCaramelo(tipo = unTipo, cantidad = 1))
+    self.asegurarEntradaPara(unTipo)
+    self.entradaDe(unTipo).sumar(1)
+  }
+
+  method asegurarEntradaPara(unTipo) {
+    if (not self.tieneEntradaPara(unTipo)) {
+      self.agregarEntradaPara(unTipo)
     }
   }
 
+  method agregarEntradaPara(unTipo) {
+    caramelos.add(new EntradaCaramelo(tipo = unTipo, cantidad = 0))
+  }
+
+  method tieneEntradaPara(unTipo) =
+    caramelos.any({ entrada => entrada.tipo() == unTipo })
+
+  method entradaDe(unTipo) =
+    caramelos.find({ entrada => entrada.tipo() == unTipo })
+
+  method totalCaramelos() =
+    caramelos.sum({ entrada => entrada.cantidad() })
+
   method consumirCaramelos(unaCantidad) {
-    var restantesPorQuitar = unaCantidad
-    caramelos.forEach({ entrada =>
-      if (restantesPorQuitar > 0 and entrada.cantidad() > 0) {
-        const aQuitar = entrada.cantidad().min(restantesPorQuitar)
-        entrada.restar(aQuitar)
-        restantesPorQuitar -= aQuitar
-      }
-    })
-    caramelos = caramelos.filter({ entrada => entrada.cantidad() > 0 })
+    self.validarConsumirCaramelos(unaCantidad)
+    self.descontarDeEntradas(unaCantidad)
+    self.limpiarEntradasVacias()
     contadorDeCaramelos.restarCantidad(unaCantidad)
   }
 
-  method guardarSuperCaramelo(_superCaramelo) {
-    if (self.estaLleno()) {
-      self.error("respuesta6.png")
-    }
-    _superCaramelo.marcarRecolectado()
-    self.quitarVisual(_superCaramelo)
-    superCaramelos.add(_superCaramelo)
-    
-  }
-
-  method usarSuperCaramelo(_superCaramelo) {
-    if (superCaramelos.contains(_superCaramelo)) {
-     
-      superCaramelos.remove(_superCaramelo)
-      
-      _superCaramelo.usar()
-    } else {
-      cartelAnuncio.mostrarPorTiempo("respuesta5.png", 3000)
+  method validarConsumirCaramelos(unaCantidad) {
+    if (not self.tieneCaramelosSuficientes(unaCantidad)) {
+      self.error("No tenés suficientes caramelos")
     }
   }
 
-  method usarPrimerSuperCaramelo() {
-    if (not superCaramelos.isEmpty()) {
-      const unSuper = superCaramelos.first()
-      self.usarSuperCaramelo(unSuper)
-    } else {
-      cartelAnuncio.mostrarPorTiempo("respuesta5.png", 3000)
-    }
-  }
+  method tieneCaramelosSuficientes(unaCantidad) =
+    self.totalCaramelos() >= unaCantidad
 
-  method actualizarPosiciones() {
-    var indice = 0
-    superCaramelos.forEach({ unSuper =>
-      unSuper.position(self.posicionSlot(indice))
-      indice += 1
+  method descontarDeEntradas(unaCantidad) {
+    caramelos.fold(unaCantidad, { restantes, entrada =>
+      self.descontarDeEntrada(entrada, restantes)
     })
   }
 
-  method posicionSlot(indice) {
-    return game.at(position.x() + indice, position.y())
+  method descontarDeEntrada(entrada, restantes) {
+    const aQuitar = self.cantidadADescontarDe(entrada, restantes)
+    entrada.restar(aQuitar)
+    return restantes - aQuitar
   }
 
+  method cantidadADescontarDe(entrada, restantes) =
+    entrada.cantidad().min(restantes)
+
+  method limpiarEntradasVacias() {
+    caramelos = caramelos.filter({ entrada => entrada.cantidad() > 0 })
+  }
+
+  method guardarSuperCaramelo(_superCaramelo) {
+    self.validarGuardarSuperCaramelo()
+    _superCaramelo.marcarRecolectado()
+    self.quitarVisual(_superCaramelo)
+    superCaramelos.add(_superCaramelo)
+    self.actualizarPosiciones()
+  }
+
+  method validarGuardarSuperCaramelo() {
+    if (self.estaLleno()) {
+      self.error("respuesta6.png")
+    }
+  }
+
+  method estaLleno() = superCaramelos.size() >= maximo
+
+  method usarSuperCaramelo(_superCaramelo) {
+    self.validarUsarSuperCaramelo(_superCaramelo)
+    superCaramelos.remove(_superCaramelo)
+    self.actualizarPosiciones()
+    _superCaramelo.usar()
+  }
+
+  method validarUsarSuperCaramelo(_superCaramelo) {
+    if (not self.tieneSuperCaramelo(_superCaramelo)) {
+      self.error("respuesta5.png")
+    }
+  }
+
+  method tieneSuperCaramelo(_superCaramelo) =
+    superCaramelos.contains(_superCaramelo)
+
+  method usarPrimerSuperCaramelo() {
+    self.validarUsarPrimerSuperCaramelo()
+    self.usarSuperCaramelo(superCaramelos.first())
+  }
+
+  method validarUsarPrimerSuperCaramelo() {
+    if (not self.haySuperCaramelos()) {
+      self.error("respuesta5.png")
+    }
+  }
+
+  method haySuperCaramelos() = not superCaramelos.isEmpty()
+
+  method actualizarPosiciones() {
+    superCaramelos.forEach({ unSuper => self.ubicarEnSlot(unSuper) })
+  }
+
+  method ubicarEnSlot(unSuper) {
+    unSuper.position(self.posicionSlot(superCaramelos.indexOf(unSuper)))
+  }
+
+  method posicionSlot(indice) =
+    game.at(position.x() + indice, position.y())
+
   method quitarVisual(_superCaramelo) {
-    if (game.hasVisual(_superCaramelo)) {
+    if (self.estaEnTablero(_superCaramelo)) {
       game.removeVisual(_superCaramelo)
     }
   }
 
-  method estaLleno() {
-    return superCaramelos.size() >= maximo
+  method estaEnTablero(unVisual) = game.hasVisual(unVisual)
+
+  method quitarVisuales() {
+    self.superCaramelosVisibles().forEach({ unSuper => game.removeVisual(unSuper) })
   }
 
-  method guardarLlave() { 
-    tieneLlave = true 
-    cartelAnuncio.mostrarPorTiempo("respuesta4.png", 3000)
-  } 
-  
-  method tieneLlave() = tieneLlave 
+  method superCaramelosVisibles() =
+    superCaramelos.filter({ unSuper => self.estaEnTablero(unSuper) })
 
-  method resetearLlave() { 
-    tieneLlave = false 
+  method guardarLlave() {
+    estadoLlave.guardarEn(self)
+  }
+
+  method tieneLlave() = estadoLlave.tieneLlave()
+
+  method asignarLlave(_estadoLlave) {
+    estadoLlave = _estadoLlave
+  }
+
+  method validarLlave() {
+    estadoLlave.validarQueTieneLlave()
+  }
+
+  method resetearLlave() {
+    estadoLlave = sinLlave
   }
 
   method resetear() {
-    superCaramelos.forEach({ unSuper => self.quitarVisual(unSuper) })
+    self.quitarVisuales()
+    self.vaciarSuperCaramelos()
+    self.vaciarCaramelos()
+    self.resetearLlave()
+  }
+
+  method vaciarSuperCaramelos() {
     superCaramelos = []
+  }
+
+  method vaciarCaramelos() {
     caramelos = #{}
-    tieneLlave = false
   }
 }
 
+object sinLlave {
+  method tieneLlave() = false
+
+  method guardarEn(unInventario) {
+    unInventario.asignarLlave(conLlave)
+    cartelAnuncio.mostrarPorTiempo("respuesta4.png", 3000)
+  }
+
+  method validarQueTieneLlave() {
+    self.error("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
+  }
+}
+
+object conLlave {
+  method tieneLlave() = true
+
+  method guardarEn(unInventario) {
+    self.error("Ya tenés la llave de este nivel")
+  }
+
+  method validarQueTieneLlave() {}
+}
 object vidas {
   var cantDeVida = 7
   const property position = game.at(0, 9)

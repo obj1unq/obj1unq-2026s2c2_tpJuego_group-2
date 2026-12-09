@@ -31,11 +31,14 @@ object entradaTienda inherits PuertaSiguienteNivel(position = game.at(16, 6)) {
   override method posicionesProhibidas() = [self.position()]
 
   override method interactuar() {
+    self.validarEntrar()
+    inventario.resetearLlave()
+    tienda.entrar()
+  }
+
+  method validarEntrar() {
     if (not inventario.tieneLlave()) {
-      cartelAnuncio.mostrarPorTiempo("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.", 3000)
-    } else {
-      inventario.resetearLlave()
-      tienda.entrar()
+      self.error("¡La puerta está cerrada! Necesitamos encontrar la llave del nivel.")
     }
   }
 }
@@ -59,98 +62,115 @@ object exhibidorSuperCaramelo inherits Visual(position = game.at(7, 5)) {
 }
 
 object vendedor inherits Visual(position = game.at(7, 6)) {
-  var esperandoDecision = false
+  var property estado = listoParaOfrecer
 
   override method image() = "vendedor.png"
   override method solido() = true
 
-  override method interactuar() {
-    if (not esperandoDecision) {
-      cartelAnuncio.mostrarPorTiempo("respuesta8.png", 3000)
-      self.ofrecerIntercambio()
-    }
-  }
+  method botones() = [botonAceptar, botonRechazar]
 
-  method ofrecerIntercambio() {
-    esperandoDecision = true
-    if (not game.hasVisual(botonAceptar)) {
-      game.addVisual(botonAceptar)
-    }
-    if (not game.hasVisual(botonRechazar)) {
-      game.addVisual(botonRechazar)
-    }
+  override method interactuar() {
+    estado.interactuar(self)
   }
 
   method aceptarIntercambio() {
-    if (esperandoDecision) {
-      self.ocultarBotones()
-      if (contadorDeCaramelos.cantidad() >= 4 and not inventario.estaLleno()) {
-        inventario.consumirCaramelos(4)
-        const nuevoSuper = generador.crearSuperCarameloAleatorio(inventario.position())
-        inventario.guardarSuperCaramelo(nuevoSuper)
-        cartelAnuncio.mostrarPorTiempo("respuesta9.png", 3000)
-      } else if (contadorDeCaramelos.cantidad() >= 4 and inventario.estaLleno()) {
-        cartelAnuncio.mostrarPorTiempo("respuesta10.png", 3000)
-      } else {
-        cartelAnuncio.mostrarPorTiempo("respuesta11.png", 3000)
-      }
-    }
+    estado.aceptar(self)
   }
 
   method rechazarIntercambio() {
-    if (esperandoDecision) {
-      self.ocultarBotones()
-      cartelAnuncio.mostrarPorTiempo("respuesta12.png", 3000)
-    }
+    estado.rechazar(self)
+  }
+
+  method ofrecerIntercambio() {
+    cartelAnuncio.mostrarPorTiempo("respuesta8.png", 3000)
+    tienda.mostrarVisuales(self.botones())
   }
 
   method ocultarBotones() {
-    esperandoDecision = false
-    if (game.hasVisual(botonAceptar)) {
-      game.removeVisual(botonAceptar)
+    estado = listoParaOfrecer
+    tienda.ocultarVisuales(self.botones())
+  }
+
+  method concretarCanje() {
+    self.validarCanje()
+    inventario.consumirCaramelos(4)
+    const nuevoSuper = generador.crearSuperCarameloAleatorio(inventario.position())
+    inventario.guardarSuperCaramelo(nuevoSuper)
+    cartelAnuncio.mostrarPorTiempo("respuesta9.png", 3000)
+  }
+
+  method validarCanje() {
+    if (not self.tieneCaramelosSuficientes()) {
+      self.error("No tenés suficientes caramelos (necesitás 4)")
     }
-    if (game.hasVisual(botonRechazar)) {
-      game.removeVisual(botonRechazar)
+    if (inventario.estaLleno()) {
+      self.error("El inventario de súper caramelos está lleno")
     }
+  }
+
+  method tieneCaramelosSuficientes() = contadorDeCaramelos.cantidad() >= 4
+}
+
+object listoParaOfrecer {
+  method interactuar(_vendedor) {
+    _vendedor.ofrecerIntercambio()
+    _vendedor.estado(esperandoDecision)
+  }
+
+  method aceptar(_vendedor) {
+    _vendedor.error("Todavía no te ofrecí ningún intercambio")
+  }
+
+  method rechazar(_vendedor) {
+    _vendedor.error("Todavía no te ofrecí ningún intercambio")
+  }
+}
+
+object esperandoDecision {
+  method interactuar(_vendedor) {
+    _vendedor.error("Elegí aceptar o rechazar el intercambio")
+  }
+
+  method aceptar(_vendedor) {
+    _vendedor.ocultarBotones()
+    _vendedor.concretarCanje()
+  }
+
+  method rechazar(_vendedor) {
+    _vendedor.ocultarBotones()
+    cartelAnuncio.mostrarPorTiempo("respuesta12.png", 3000)
   }
 }
 
 object tienda {
+  method elementos() = [vendedor, exhibidorSuperCaramelo, salidaTienda]
+
+  method puertas() = [puertaSiguienteNivel, puertaNivelAnterior]
+
   method entrar() {
     cartelAnuncio.mostrarPorTiempo("respuesta7.png", 2000)
     generador.limpiarNivelAnterior()
-    if (game.hasVisual(puertaSiguienteNivel)) {
-      game.removeVisual(puertaSiguienteNivel)
-    }
-    if (game.hasVisual(puertaNivelAnterior)) {
-      game.removeVisual(puertaNivelAnterior)
-    }
-
+    self.ocultarVisuales(self.puertas())
     fondoVisual.imagenActual("tienda.png")
-
     hermanos.position(game.at(2, 5))
-    if (not game.hasVisual(vendedor)) {
-      game.addVisual(vendedor)
-    }
-    if (not game.hasVisual(exhibidorSuperCaramelo)) {
-      game.addVisual(exhibidorSuperCaramelo)
-    }
-    if (not game.hasVisual(salidaTienda)) {
-      game.addVisual(salidaTienda)
-    }
+    self.mostrarVisuales(self.elementos())
   }
 
   method salir() {
     vendedor.ocultarBotones()
-    if (game.hasVisual(vendedor)) {
-      game.removeVisual(vendedor)
-    }
-    if (game.hasVisual(exhibidorSuperCaramelo)) {
-      game.removeVisual(exhibidorSuperCaramelo)
-    }
-    if (game.hasVisual(salidaTienda)) {
-      game.removeVisual(salidaTienda)
-    }
+    self.ocultarVisuales(self.elementos())
     administradorDeNiveles.avanzarTrasTienda()
+  }
+
+  method mostrarVisuales(visuales) {
+    visuales
+      .filter({ visual => not game.hasVisual(visual) })
+      .forEach({ visual => game.addVisual(visual) })
+  }
+
+  method ocultarVisuales(visuales) {
+    visuales
+      .filter({ visual => game.hasVisual(visual) })
+      .forEach({ visual => game.removeVisual(visual) })
   }
 }

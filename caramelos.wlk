@@ -11,14 +11,18 @@ class Caramelo inherits Visual {
   var recolectado = false
 
   override method image() = "caramelo-" + tipoDeCaramelo.toString() + ".png"
-  
+
   override method interactuar() {
-    if (not recolectado) { 
-      recolectado = true 
-      inventario.guardarCaramelo(tipoDeCaramelo) 
-      contadorDeCaramelos.sumarUnCaramelo() 
-      game.schedule(500, { managerDeEscenario.remover(self) }) 
+    if (not recolectado) {
+      recolectado = true
+      inventario.guardar(self)
+      contadorDeCaramelos.sumarUnCaramelo()
+      game.schedule(500, { managerDeEscenario.remover(self) })
     }
+  }
+
+  method guardateEn(unInventario) {
+    unInventario.guardarCaramelo(tipoDeCaramelo)
   }
 }
 
@@ -32,15 +36,15 @@ object contadorDeCaramelos {
   method textSize() = 100
 
   method activarCaramelosDobles(cantidadCaramelos) {
-    caramelosDoblesRestantes += cantidadCaramelos 
+    caramelosDoblesRestantes += cantidadCaramelos
   }
 
   method sumarUnCaramelo() {
-    if (caramelosDoblesRestantes > 0) { 
-      cantidad += 2 
-      caramelosDoblesRestantes -= 1 
-    } else { 
-      cantidad += 1 
+    if (caramelosDoblesRestantes > 0) {
+      cantidad += 2
+      caramelosDoblesRestantes -= 1
+    } else {
+      cantidad += 1
     }
   }
 
@@ -52,9 +56,9 @@ object contadorDeCaramelos {
     cantidad = 0.max(cantidad - unaCantidad)
   }
 
-  method resetear() { 
-    cantidad = 0 
-    caramelosDoblesRestantes = 0 
+  method resetear() {
+    cantidad = 0
+    caramelosDoblesRestantes = 0
   }
 
   method interactuar() {}
@@ -70,11 +74,14 @@ class SuperCaramelo inherits Visual {
   }
 
   override method interactuar() {
-    if (not recolectado and not inventario.estaLleno()) {
-      recolectado = true
+    if (not recolectado) {
+      inventario.guardar(self)
       managerDeEscenario.remover(self)
-      inventario.guardarSuperCaramelo(self)
     }
+  }
+
+  method guardateEn(unInventario) {
+    unInventario.guardarSuperCaramelo(self)
   }
 }
 
@@ -120,16 +127,20 @@ class EntradaCaramelo {
   method descripcion() = tipo.toString() + ": " + cantidad.toString()
 }
 
-class Llave inherits Visual { 
+class Llave inherits Visual {
   var recolectada = false
 
-  override method image() = "llave.png" 
-  
-  override method interactuar() { 
-    if (not recolectada) { 
-      recolectada = true 
-      inventario.guardarLlave() 
-      game.schedule(500, { managerDeEscenario.remover(self) }) 
+  override method image() = "llave.png"
+
+  override method interactuar() {
+    if (not recolectada) {
+      inventario.guardar(self)
+      recolectada = true
+      game.schedule(500, { managerDeEscenario.remover(self) })
     }
-  } 
+  }
+
+  method guardateEn(unInventario) {
+    unInventario.guardarLlave()
+  }
 }
